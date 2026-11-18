@@ -15,8 +15,14 @@
 
 
 
+#define UI_FW_VER_1	1
+#define UI_FW_VER_2	1
+#define UI_FW_VER_3	1
 
 
+#define UI_DESIGN_VER_1	1
+#define UI_DESIGN_VER_2	1
+#define UI_DESIGN_VER_3	1
 
 
 //==================================================
@@ -279,12 +285,8 @@
 
 
 //page10 use icon
-#define INFO_POINT_SATAT_ADDR       0x2710
-#define INFO_POINT_UI_DESING_ADDR   0x2710
-#define INFO_POINT_UI_FW_ADDR     	0x2712
-#define INFO_POINT_MAIN_FW_ADDR     0x2714
-#define INFO_POINT_HP_FW_ADDR     	0x2716
-#define INFO_POINT_RF_FW_ADDR     	0x2718
+#define INFO_POINT_SATAT_ADDR       0x271A
+
 #define INFO_POINT_YY_ADDR     		0x271A
 #define INFO_POINT_MM_ADDR     		0x271C
 #define INFO_POINT_DD_ADDR     		0x271E
@@ -300,19 +302,36 @@
 //page10 use num
 
 #define INFO_NUM_SATAT_ADDR       	0x2750
-#define INFO_NUM_UI_DESING_ADDR     0x2750
-#define INFO_NUM_UI_FW_ADDR     	0x2752
-#define INFO_NUM_MAIN_FW_ADDR     	0x2754
-#define INFO_NUM_HP_FW_ADDR     	0x2756
-#define INFO_NUM_RF_FW_ADDR     	0x2758
-#define INFO_NUM_YY_ADDR     		0x275A
-#define INFO_NUM_MM_ADDR     		0x275C
-#define INFO_NUM_DD_ADDR     		0x275E
-#define INFO_NUM_HOUR_ADDR     		0x2760
-#define INFO_NUM_MIN_ADDR     		0x2762
-#define INFO_NUM_SEC_ADDR     		0x2764
 
-#define INFO_NUM_END_ADDR       	0x2764
+#define INFO_NUM_UI_DESING_ADDR_1     0x2750
+#define INFO_NUM_UI_DESING_ADDR_2     0x2752
+#define INFO_NUM_UI_DESING_ADDR_3     0x2754
+
+#define INFO_NUM_UI_FW_ADDR_1     	0x2756
+#define INFO_NUM_UI_FW_ADDR_2     	0x2758
+#define INFO_NUM_UI_FW_ADDR_3     	0x275A
+
+#define INFO_NUM_MAIN_FW_ADDR_1     	0x275C
+#define INFO_NUM_MAIN_FW_ADDR_2     	0x275E
+#define INFO_NUM_MAIN_FW_ADDR_3     	0x2760
+
+#define INFO_NUM_HP_FW_ADDR_1     	0x2762
+#define INFO_NUM_HP_FW_ADDR_2     	0x2764
+#define INFO_NUM_HP_FW_ADDR_3     	0x2766
+
+#define INFO_NUM_RF_FW_ADDR_1     	0x2768
+#define INFO_NUM_RF_FW_ADDR_2     	0x276A
+#define INFO_NUM_RF_FW_ADDR_3     	0x276C
+
+#define INFO_NUM_RTC_ADDR     		0x276E
+#define INFO_NUM_YY_ADDR     		0x276E
+#define INFO_NUM_MM_ADDR     		0x2770
+#define INFO_NUM_DD_ADDR     		0x2772
+#define INFO_NUM_HOUR_ADDR     		0x2774
+#define INFO_NUM_MIN_ADDR     		0x2776
+#define INFO_NUM_SEC_ADDR     		0x2778
+
+#define INFO_NUM_END_ADDR       	0x2778
 
 //page10 un use
 
@@ -414,7 +433,7 @@
 #define CART_VALUE_TRANDU6_ADDR      	0x2A68
 #define CART_VALUE_TRANDU7_ADDR      	0x2A6A
 #define CART_VALUE_REMIND_SHOT_ADDR     0x2A6C
-#define CART_VALUE_MAX_REMIND_SHOT_ADDR  0x2A6E//16
+
 #define CART_TEMP1_OFFSET_ADDR      	0x2A70//17
 #define CART_TEMP2_OFFSET_ADDR      	0x2A72//18
 #define CART_TEMP3_OFFSET_ADDR      	0x2A74//19
@@ -426,8 +445,16 @@
 #define CART_VALUE_STATUS_ADDR      	0x2A80//25
 #define CART_POWER_SPECS_ADDR      		0x2A82//26
 
+#define CART_REAL_TEMP1_ADDR      		0x2AA0
+#define CART_REAL_TEMP2_ADDR      		0x2AA2
+#define CART_REAL_TEMP3_ADDR      		0x2AA4
+#define CART_REAL_TEMP4_ADDR      		0x2AA6
+#define CART_REAL_TEMP5_ADDR      		0x2AA8
+#define CART_REAL_TEMP6_ADDR      		0x2AAA
+#define CART_REAL_TEMP7_ADDR      		0x2AAC
+#define CART_REAL_TEMP8_ADDR      		0x2AAE
 
-#define CART_VALUE_END_ADDR       		0x2A82
+#define CART_VALUE_END_ADDR       		0x2AAE
 
 //page14 un use
 
@@ -721,7 +748,7 @@ typedef enum
 	CART_IDX_TRANDU6_FRQ,
 	CART_IDX_TRANDU7_FRQ,
 	CART_IDX_REMIND_SHOT,
-	CART_IDX_REMIND_SHOT_MAX,
+	CART_IDX_DUMY_XXXXX,
 	CART_IDX_TEMP_OFFS_1 = 17,
 	CART_IDX_TEMP_OFFS_2,
 	CART_IDX_TEMP_OFFS_3,
@@ -735,11 +762,6 @@ typedef enum
 
 
 	INFO_IDX_DUMY = 0,
-	INFO_IDX_UI_DESIGN,
-	INFO_IDX_UI_FW,
-	INFO_IDX_MAIN_FW,
-	INFO_IDX_HP_FW,
-	INFO_IDX_RF_FW,
 	INFO_IDX_YY,
 	INFO_IDX_MM,
 	INFO_IDX_DD,
@@ -939,6 +961,8 @@ typedef enum
 	KEY_CART_UN_REGI,
 	KEY_CART_MINUS,
 	KEY_CART_SET_REGI,
+	KEY_CART_TEMP_ON,
+	KEY_CART_TEMP_OFF,
 
 	//DEVICE_STATUS
 
@@ -990,11 +1014,12 @@ typedef enum
 	CMD_REMIND_SHOT = 7,
 	CMD_TEMPERATURE_SHOT  = 8,
 	CMD_PELTIER_DUTY =9,
-	CMD_REMIND_SHOT_MAX = 10,
+	CMD_REAL_TD_TEMP = 10,
 
 	CMD_VIBE_ON = 11,
 	CMD_FOOT_INSERT = 12,
 	CMD_POWER_SPECS = 13,
+	CMD_CONTECT_CHK = 14,
 
 	CMD_WATT_CH0	= 17,
 	CMD_WATT_CH1,
@@ -1069,6 +1094,7 @@ typedef enum
 
 
 	CMD_FORCE_STOP = 187,
+	CMD_TARGET_TEMP = 188,
 
 	CMD_AUTO_CAL_START = 192,
 	CMD_DEBUG_PUMP = 193,
@@ -1096,6 +1122,7 @@ typedef enum
 	CMD_DEBUG_AUTO_EXP = 215,
 	CMD_DEBUG_AUTOCAL_TD_NO = 216,
 	CMD_DEBUG_AUTOCAL_DA = 217,
+	CMD_DEBUG_FEEDBACK = 218,
 
 	//LCD
 	CMD_AGING_BUTTON = 220,
@@ -1461,7 +1488,7 @@ typedef enum
 	ICON_MSG_VIBE_DISABLE = 133,
 	ICON_MSG_FOOT_SW_CONNCET = 134,
 	ICON_MSG_FOOT_SW_DISCONNCET = 135,
-	ICON_MSG_FOOT_DISABLE = 136,
+	ICON_MSG_FLOW_ZERO = 136,
 	ICON_MSG_CHILER_TEMP_OVER = 137,
 	ICON_MSG_RESET_Q = 138,
 	ICON_MSG_GOTO_IDEL = 139,
@@ -1469,59 +1496,62 @@ typedef enum
 
 	ICON_MSG_DUMY_4 = 140,
 	ICON_MSG_CATRIGE_RESHOT_10PER = 141,
+	ICON_MSG_LEVEL_LIMIT = 142,
 
-	ICON_CODE_BLK = 142,
-	ICON_ERROR_CODE_1 = 143,
-	ICON_ERROR_CODE_2,
-	ICON_ERROR_CODE_3,
-	ICON_ERROR_CODE_4,
-	ICON_ERROR_CODE_5,
-	ICON_ERROR_CODE_6,
-	ICON_ERROR_CODE_7,
-	ICON_ERROR_CODE_8,
-	ICON_ERROR_CODE_9,
-	ICON_ERROR_CODE_10,
-	ICON_ERROR_CODE_11,
-	ICON_ERROR_CODE_12,
-	ICON_ERROR_CODE_13,
-	ICON_ERROR_CODE_14,
-	ICON_ERROR_CODE_15,
-	ICON_ERROR_CODE_16,
-	ICON_ERROR_CODE_17,
-	ICON_ERROR_CODE_18,
-	ICON_ERROR_CODE_19,
-	ICON_ERROR_CODE_20,
-	ICON_ERROR_CODE_21,
-	ICON_ERROR_CODE_22,
-	ICON_ERROR_CODE_23,
-	ICON_ERROR_CODE_24,
-	ICON_ERROR_CODE_25,
-	ICON_ERROR_CODE_26,
-	ICON_ERROR_CODE_27,
-	ICON_ERROR_CODE_DUMY_2,
-	ICON_ERROR_CODE_DUMY_3,
-	ICON_ERROR_CODE_DUMY_4,
-	ICON_ALRAM_CODE_1 = 173,
-	ICON_ALRAM_CODE_2,
-	ICON_ALRAM_CODE_3,
-	ICON_ALRAM_CODE_4,
-	ICON_ALRAM_CODE_5,
-	ICON_ALRAM_CODE_6,
-	ICON_ALRAM_CODE_DUMY_1,
-	ICON_ALRAM_CODE_DUMY_2,
-	ICON_INFO_CODE_1 = 181,
-	ICON_INFO_CODE_2,
-	ICON_INFO_CODE_3,
-	ICON_INFO_CODE_4,
-	ICON_INFO_CODE_5,
-	ICON_INFO_CODE_6,
-	ICON_INFO_CODE_7,
-	ICON_INFO_CODE_8,
-	ICON_INFO_CODE_9,
-	ICON_INFO_CODE_10,
-	ICON_INFO_CODE_11,
-	ICON_INFO_CODE_12,
+	ICON_CODE_BLK = 162,
+	ICON_ERROR_CODE_1 = 163,
+	ICON_ERROR_CODE_2 = 164,
+	ICON_ERROR_CODE_3 = 165,
+	ICON_ERROR_CODE_4 = 166,
+	ICON_ERROR_CODE_5 = 167,
+	ICON_ERROR_CODE_6 = 168,
+	ICON_ERROR_CODE_7 = 169,
+	ICON_ERROR_CODE_8 = 170,
+	ICON_ERROR_CODE_9 = 171,
+	ICON_ERROR_CODE_10 = 172,
+	ICON_ERROR_CODE_11 = 173,
+	ICON_ERROR_CODE_12 = 174,
+	ICON_ERROR_CODE_13 = 175,
+	ICON_ERROR_CODE_14 = 176,
+	ICON_ERROR_CODE_15 = 177,
+	ICON_ERROR_CODE_16 = 178,
+	ICON_ERROR_CODE_17 = 179,
+	ICON_ERROR_CODE_18 = 180,
+	ICON_ERROR_CODE_19 = 181,
+	ICON_ERROR_CODE_20 = 182,
+	ICON_ERROR_CODE_21 = 183,
+	ICON_ERROR_CODE_22 = 184,
+	ICON_ERROR_CODE_23 = 185,
+	ICON_ERROR_CODE_24 = 186,
+	ICON_ERROR_CODE_25 = 187,
+	ICON_ERROR_CODE_26 = 188,
+	ICON_ERROR_CODE_27 = 189,
+	ICON_ERROR_CODE_28 = 190,
+	ICON_ERROR_CODE_29 = 191,
+	ICON_ERROR_CODE_30 = 192,
 
+
+	ICON_ALRAM_CODE_1 = 202,
+	ICON_ALRAM_CODE_2 = 203,
+	ICON_ALRAM_CODE_3 = 204,
+	ICON_ALRAM_CODE_4 = 205,
+	ICON_ALRAM_CODE_5 = 206,
+	ICON_ALRAM_CODE_6 = 207,
+
+
+	ICON_INFO_CODE_1 = 214,
+	ICON_INFO_CODE_2 = 215,
+	ICON_INFO_CODE_3 = 216,
+	ICON_INFO_CODE_4 = 217,
+	ICON_INFO_CODE_5 = 218,
+	ICON_INFO_CODE_6 = 219,
+	ICON_INFO_CODE_7 = 220,
+	ICON_INFO_CODE_8 = 221,
+	ICON_INFO_CODE_9 = 222,
+	ICON_INFO_CODE_10 = 223,
+	ICON_INFO_CODE_11 = 224,
+	ICON_INFO_CODE_12 = 225,
+	ICON_INFO_CODE_13 = 226,
 
 } ICON_E;
 
@@ -1546,35 +1576,38 @@ typedef enum
     IDX_AREA_RESET = 15,
     IDX_GOTO_IDEL = 16,
     IDX_POWER_SPECS = 17,
-    IDX_MAIN_EVENT_END = 18, //~~~~~
+    IDX_FLOW_LIMIT_STOP = 18,
+    IDX_LEVEL_LIMIT = 19,
+    IDX_MAIN_EVENT_END = 20,//~~~
 
     //------------------------------
-    IDX_HP_EVENT_START = 20,
-    IDX_PRE_COOL_ERR = IDX_HP_EVENT_START,
-    IDX_HAND_COMU_ERR = 21,
-    IDX_CATRIGE_I2C_ERR = 22,
-    IDX_CATRIGE_NEW_DETECT = 23,
-    IDX_CATRIGE_ID_ERR = 24,
-    IDX_CATRIGE_MANU_ERR = 25,
-    IDX_CATRIGE_MANU_OVER_ERR = 26,
-    IDX_CATRIGE_ISUE_ERR = 27,
-    IDX_CATRIGE_ISUE_OVER_ERR = 28,
-    IDX_CATRIGE_WATT_ERR = 29,
-    IDX_CATRIGE_FRQ_ERR = 30,
-    IDX_CATRIGE_RESHOT_ERR = 31,
-    IDX_CATRIGE_RESHOT_LOW_1000 = 32,
-    IDX_CATRIGE_RESHOT_LOW_500 = 33,
-    IDX_CATRIGE_RESHOT_ZERO = 34,
-    IDX_CATRIGE_DETECT = 35,
-    IDX_CATRIGE_UN_DETECT = 36,
-    IDX_CATRIGE_VIBE_DISABLE = 37,
-    IDX_HP_EVENT_END = 38, //~~~~~
+	IDX_HP_EVENT_START = 25,
+	IDX_PRE_COOL_ERR = IDX_HP_EVENT_START,
+	IDX_HAND_COMU_ERR = 26,
+	IDX_CATRIGE_I2C_ERR = 27,
+	IDX_CATRIGE_NEW_DETECT = 28,
+	IDX_CATRIGE_ID_ERR = 29,
+	IDX_CATRIGE_MANU_ERR = 30,
+	IDX_CATRIGE_MANU_OVER_ERR = 31,
+	IDX_CATRIGE_ISUE_ERR = 32,
+	IDX_CATRIGE_ISUE_OVER_ERR = 33,
+	IDX_CATRIGE_WATT_ERR = 34,
+	IDX_CATRIGE_FRQ_ERR = 35,
+	IDX_CATRIGE_RESHOT_ERR = 36,
+	IDX_CATRIGE_RESHOT_LOW_1000 = 37,
+	IDX_CATRIGE_RESHOT_LOW_500 = 38,
+	IDX_CATRIGE_RESHOT_ZERO = 39,
+	IDX_CATRIGE_DETECT = 40,
+	IDX_CATRIGE_UN_DETECT = 41,
+	IDX_CATRIGE_VIBE_DISABLE = 42,
+	IDX_HP_EVENT_END = 43, //~~~~~
+
 
     //------------------------------
-    IDX_RF_EVENT_START = 44,
+    IDX_RF_EVENT_START = 46,
     IDX_RF_COMU_ERR = IDX_RF_EVENT_START,
-    IDX_RF_STATUS_ERR = 45,
-    IDX_RF_EVENT_END = 46, //~~~~~
+    IDX_RF_STATUS_ERR = 47,
+    IDX_RF_EVENT_END = 48, //~~~~~
 
     //------------------------------
     IDX_LCD_COMU_ERR,          //
@@ -1584,8 +1617,104 @@ typedef enum
     IDX_CATRIGE_NEW,           //
     IDX_ERROR_MAX,             //
 
-} ERROR_IDX_E;
+}  ERROR_IDX_E;
 
+typedef enum
+{
+    ERR_ADDER_1 = 1,
+    ERR_ADDER_2 = 2,
+    ERR_ADDER_3 = 3,
+    ERR_ADDER_4 = 4,
+    ERR_ADDER_5 = 5,
+    ERR_ADDER_6 = 6,
+    ERR_ADDER_7 = 7,
+    ERR_ADDER_8 = 8,
+    ERR_ADDER_9 = 9,
+    ERR_ADDER_10 = 10,
+    ERR_ADDER_11 = 11,
+    ERR_ADDER_12 = 12,
+    ERR_ADDER_13 = 13,
+    ERR_ADDER_14 = 14,
+    ERR_ADDER_15 = 15,
+    ERR_ADDER_16 = 16,
+    ERR_ADDER_17 = 17,
+    ERR_ADDER_18 = 18,
+    ERR_ADDER_19 = 19,
+    ERR_ADDER_20 = 20,
+    ERR_ADDER_21 = 21,
+    ERR_ADDER_22 = 22,
+    ERR_ADDER_23 = 23,
+    ERR_ADDER_24 = 24,
+    ERR_ADDER_25 = 25,
+    ERR_ADDER_26 = 26,
+    ERR_ADDER_27 = 27,
+    ERR_ADDER_28 = 28,
+    ERR_ADDER_29 = 29,
+    ERR_ADDER_30 = 30,
+
+    ALRAM_ADDER_1 = 101,
+    ALRAM_ADDER_2 = 102,
+    ALRAM_ADDER_3 = 103,
+    ALRAM_ADDER_4 = 104,
+    ALRAM_ADDER_5 = 105,
+    ALRAM_ADDER_6 = 106,
+    ALRAM_ADDER_7 = 107,
+    ALRAM_ADDER_8 = 108,
+    ALRAM_ADDER_9 = 109,
+    ALRAM_ADDER_10 = 110,
+    ALRAM_ADDER_11 = 111,
+    ALRAM_ADDER_12 = 112,
+    ALRAM_ADDER_13 = 113,
+    ALRAM_ADDER_14 = 114,
+    ALRAM_ADDER_15 = 115,
+    ALRAM_ADDER_16 = 116,
+    ALRAM_ADDER_17 = 117,
+    ALRAM_ADDER_18 = 118,
+    ALRAM_ADDER_19 = 119,
+    ALRAM_ADDER_20 = 120,
+    ALRAM_ADDER_21 = 121,
+    ALRAM_ADDER_22 = 122,
+    ALRAM_ADDER_23 = 123,
+    ALRAM_ADDER_24 = 124,
+    ALRAM_ADDER_25 = 125,
+    ALRAM_ADDER_26 = 126,
+    ALRAM_ADDER_27 = 127,
+    ALRAM_ADDER_28 = 128,
+    ALRAM_ADDER_29 = 129,
+    ALRAM_ADDER_30 = 130,
+
+    INFO_ADDER_1 = 201,
+    INFO_ADDER_2 = 202,
+    INFO_ADDER_3 = 203,
+    INFO_ADDER_4 = 204,
+    INFO_ADDER_5 = 205,
+    INFO_ADDER_6 = 206,
+    INFO_ADDER_7 = 207,
+    INFO_ADDER_8 = 208,
+    INFO_ADDER_9 = 209,
+    INFO_ADDER_10 = 210,
+    INFO_ADDER_11 = 211,
+    INFO_ADDER_12 = 212,
+    INFO_ADDER_13 = 213,
+    INFO_ADDER_14 = 214,
+    INFO_ADDER_15 = 215,
+    INFO_ADDER_16 = 216,
+    INFO_ADDER_17 = 217,
+    INFO_ADDER_18 = 218,
+    INFO_ADDER_19 = 219,
+    INFO_ADDER_20 = 220,
+    INFO_ADDER_21 = 221,
+    INFO_ADDER_22 = 222,
+    INFO_ADDER_23 = 223,
+    INFO_ADDER_24 = 224,
+    INFO_ADDER_25 = 225,
+    INFO_ADDER_26 = 226,
+    INFO_ADDER_27 = 227,
+    INFO_ADDER_28 = 228,
+    INFO_ADDER_29 = 229,
+    INFO_ADDER_30 = 230
+
+} EVENT_CODE_E;
 
 
 
@@ -2016,18 +2145,12 @@ void Err_Code_Select(u8 errNum)
 		break;
 	}
 
-	if(lcdPage == LCD_MODE_SYS_CHK)
-	{
-		sys_write_vp(EVENT_ICON_ADDR,(u8*)&eventCodeIcon ,2);
-		sys_write_vp(EVENT_CODE_ADDR,(u8*)&eventNumIcon ,2);
 
-	}
-	else
-	{
-		sys_write_vp(EVENT_ICON_ADDR,(u8*)&eventCodeIcon ,2);
-		sys_write_vp(EVENT_CODE_ADDR,(u8*)&eventNumIcon ,2);
+	sys_write_vp(EVENT_ICON_ADDR,(u8*)&eventCodeIcon ,2);
+	sys_write_vp(EVENT_CODE_ADDR,(u8*)&eventNumIcon ,2);
 
-	}
+
+
 }
 
 
@@ -2098,6 +2221,7 @@ void Evnt_Msg_Up(u8 num)
 		case IDX_TEMP_LIMIT_UNDER:	msgIcon = 	ICON_MSG_TEMP_LIMIT_UNDER;		  break;//104
 		case IDX_TEMP_LOW:			msgIcon = 	ICON_MSG_TEMP_LOW;		  		  break;//105
 		case IDX_FLOW_LIMIT_UNDER:	msgIcon = 	ICON_MSG_FLOW_LIMIT_UNDER;		  break;//106
+		case IDX_FLOW_LIMIT_STOP:	msgIcon = 	ICON_MSG_FLOW_ZERO;		  		  break;//136
 		case IDX_LEVEL_LOW: 		msgIcon = 	ICON_MSG_LEVEL_LOW;		  		  break;//107
 		case IDX_AUTO_CAL_COMU_ERR: msgIcon = 	ICON_MSG_AUTO_CAL_COMU_ERR;		  break;//108
 		case IDX_BATTRY_LIMIT_OVER:  msgIcon = 	ICON_MSG_BATTRY_LIMIT_OVER;		  break;//109
@@ -2126,11 +2250,12 @@ void Evnt_Msg_Up(u8 num)
 		case IDX_CATRIGE_VIBE_DISABLE: 	msgIcon =	ICON_MSG_VIBE_DISABLE;		  	  break;//133
 		case IDX_FOOT_CONNECT: 			msgIcon =	ICON_MSG_FOOT_SW_CONNCET;		  break;//134
 		case IDX_FOOT_DISCONNECT: 		msgIcon =	ICON_MSG_FOOT_SW_DISCONNCET;	  break;//135
-		case IDX_FOOT_DISABLE: 			msgIcon =	ICON_MSG_FOOT_DISABLE;		  	  break;//136
 		case IDX_CHILER_TEMP_OVER:		msgIcon =	ICON_MSG_CHILER_TEMP_OVER;		  break;//137
 		case IDX_AREA_RESET:			msgIcon =	ICON_MSG_RESET_Q;		  		  break;//137
 		case IDX_GOTO_IDEL:				msgIcon =	ICON_MSG_GOTO_IDEL;		  	  break;//137
 		case IDX_POWER_SPECS:			msgIcon =	ICON_MSG_POWER_SPECS;			  break;//137
+		case IDX_LEVEL_LIMIT:			msgIcon =	ICON_MSG_LEVEL_LIMIT;			  break;//137
+
 	}
 
 	sys_write_vp(EVNT_MSG_ADDR,(u8*)&msgIcon ,1);
@@ -2407,7 +2532,17 @@ void HP_Cmd_Recall(u8 cmd, u32 rxData)
 	}
 }
 
+void Version_Printf(u32    add, u32 verAll)
+{
+	u32 v1,v2,v3;
+	v1 = verAll/10000;
+	v2 = (verAll/100)%100;
+	v3 = verAll%100;
+	sys_write_vp(add,(u8*)&v1,2);
+	sys_write_vp(add+2,(u8*)&v2,2);
+	sys_write_vp(add+4,(u8*)&v3,2);
 
+}
 void Check_CartAllData()
 {
 	int i = 0;
@@ -2426,7 +2561,6 @@ void Check_CartAllData()
 	}
 
 	HP_Cmd_Recall(CMD_REMIND_SHOT, remindShot);
-	HP_Cmd_Recall(CMD_REMIND_SHOT_MAX, remindShotMax);
 	HP_Cmd_Recall(CMD_CATRIDGE_STATUS, cartStatus);
 
 	catridgeRxErrCnt = 0;
@@ -2487,7 +2621,7 @@ void Device_Satatus_Passing(u16 passingValue)
 
 		case IDX_DEBUG_LEVEL_SENSOR:
 			sys_write_vp(DEBUG_DATA_8_ADDR, (u8*)&statusData ,2);
-			if(statusData == 0) sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusOk ,2);
+			if(2<=statusData && statusData<=3) sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
@@ -2547,23 +2681,21 @@ void Device_Satatus_Passing(u16 passingValue)
 void RX_Parssing_Config()
 {
 	u16 add = 0;
-	u32 statusData = 0;
 	u16 cmd = 0;
 	u32 value=0;
 	float agvF = 0;
 	u32 agv = 0;
-	u16 errData = 0, errNum= 0,errAddr= 0;
-	u32 errCnt= 0;
-	u16 pluseNum = 0;
-	u32 pluseValue = 0;
-	u16 pluseAddr = 0;
+	u16 errData = 0;
 	u16 iconPulse = 0;
 	u16 ToffsetAdd = 0;
 	u16 ToffsetIdx = 0;
+	u16 TempAdd = 0;
+	int TempVal = 0;
 	u8 sing = 0;
 	int ToffsetVal = 0;
 	int i = 0;
 	int frq = 0;
+	u8 getCnt;
 	if(cmdRxRingCnt > cmdPassingRingCnt)
 	{
 		uartRxFlag = 0;
@@ -2625,30 +2757,16 @@ void RX_Parssing_Config()
 				sys_write_vp(CART_VALUE_ISSUED_DD_ADDR,(u8*)&issuedDD ,2);
 			break;
 
-
-			case CMD_INFO_UI_DESING:
-				textinfoBuff[INFO_IDX_UI_DESIGN] = value;
-				sys_write_vp(INFO_NUM_UI_DESING_ADDR,(u8*)&value,2);
-			break;
-
-			case CMD_INFO_UI_FW:
-				textinfoBuff[INFO_IDX_UI_FW] = value;
-				sys_write_vp(INFO_NUM_UI_FW_ADDR,(u8*)&value,2);
-			break;
-
 			case CMD_INFO_MAIN_FW:
-				textinfoBuff[INFO_IDX_MAIN_FW] = value;
-				sys_write_vp(INFO_NUM_MAIN_FW_ADDR,(u8*)&value,2);
+				Version_Printf(INFO_NUM_MAIN_FW_ADDR_1, value);
 			break;
 
 			case CMD_INFO_HP_FW:
-				textinfoBuff[INFO_IDX_HP_FW] = value;
-				sys_write_vp(INFO_NUM_HP_FW_ADDR,(u8*)&value,2);
+				Version_Printf(INFO_NUM_HP_FW_ADDR_1, value);
 			break;
 
 			case CMD_INFO_RF_FW:
-				textinfoBuff[INFO_IDX_RF_FW] = value;
-				sys_write_vp(INFO_NUM_RF_FW_ADDR,(u8*)&value,2);
+				Version_Printf(INFO_NUM_RF_FW_ADDR_1, value);
 			break;
 
 			case CMD_RTC_YY:
@@ -2769,12 +2887,14 @@ void RX_Parssing_Config()
 
 			break;
 
-			case CMD_REMIND_SHOT_MAX:
-				remindShotMax = value;
-				textCartrigeBuff[CART_IDX_REMIND_SHOT_MAX] = value;
-				sys_write_vp(CART_VALUE_MAX_REMIND_SHOT_ADDR,(u8*)&remindShotMax ,2);
+			case CMD_REAL_TD_TEMP://1 000
+				TempAdd = value/1000;
+				TempVal = value%1000;
+				add = CART_REAL_TEMP1_ADDR + (TempAdd*2);
+				sys_write_vp(add,(u8*)&TempVal ,2);
 
 			break;
+
 
 			case CMD_POWER_SPECS:
 				powerSpecs = value;
@@ -2820,8 +2940,16 @@ void RX_Parssing_Config()
 			break;
 
 			case CMD_GET_ALL_CART_END:
-				systemCartEnd = value;
-//				Check_CartAllData(value);
+				if(26 <= manufacYY && manufacYY <=66)getCnt++;
+				if(1 <= manufacMM && manufacMM <=12)getCnt++;
+				if(1 <= manufacDD && manufacDD <=31)getCnt++;
+				if(26 <= issuedYY && issuedYY <=46)getCnt++;
+				if(1 <= issuedMM && issuedMM <=12)getCnt++;
+				if(1 <= issuedDD && issuedDD <=31)getCnt++;
+				if(getCnt>=2) systemCartEnd = 1;
+				else systemCartEnd = 3;
+
+
 			break;
 
 
@@ -2829,16 +2957,16 @@ void RX_Parssing_Config()
 				if(value == LCD_EXP_START)
 				{
 					expFlag = 1;
+					totaljouleSum += energy;
+					sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
+					shotSum++;
+					sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
 					Volume_Change(10, volumeLevel);
 
 				}
 				else if(value == LCD_EXP_END)
 				{
 					expFlag = 0;
-					totaljouleSum += energy;
-					sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
-					shotSum++;
-					sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
 					Volume_Change(4, volumeLevel);
 
 //					Volume_Off(1, 0);
@@ -2974,6 +3102,13 @@ void RX_Parssing_Config()
 					break;
 				}
 				rfAreaNo = value;
+			break;
+
+			case CMD_CONTECT_CHK:
+				if (value==1) Volume_Change(7, volumeLevel);
+				else Volume_Change(6, volumeLevel);
+
+
 			break;
 
 
@@ -3204,6 +3339,7 @@ void Area_Move(u8 row, u8 hideEn)
 {
 	u16 areaAddr;
 	u16 areaIcon;
+	Popup_SP_Check_Repair();
 	if (hideEn)
 	{
 		XY_Change(XY_SP_CURRENT_SHOT1_ADD +(row*0x20) , HIDE_NUM_X, yPointBuff[row]);
@@ -3326,43 +3462,48 @@ void ErrCode_Init()
 	u32 errCnt = 0;
 	u32 errTime = 0, nowTime= 0;
 
-	errCodeBuff[IDX_TEMP_OUT] = 5;
-	errCodeBuff[IDX_TEMP_LIMIT_UNDER] = 6;
-	errCodeBuff[IDX_TEMP_LOW] = ALRAM_ADDER + 1;//A
-	errCodeBuff[IDX_FLOW_LIMIT_UNDER] = 9;
-	errCodeBuff[IDX_LEVEL_LOW] = 7;
-	errCodeBuff[IDX_AUTO_CAL_COMU_ERR] = 12;
-	errCodeBuff[IDX_BATTRY_LIMIT_OVER] = 10;
-	errCodeBuff[IDX_BATTRY_LIMIT_UNDER] = 11;
-	errCodeBuff[IDX_BATTRY_LIMIT_LOW] = ALRAM_ADDER + 4;//A
-	errCodeBuff[IDX_RTC_ERR] = 23;
-	errCodeBuff[IDX_PRE_COOL_ERR] = 15;
-	errCodeBuff[IDX_HAND_COMU_ERR] = 4;
-	errCodeBuff[IDX_CATRIGE_I2C_ERR] = 22;
-	errCodeBuff[IDX_CATRIGE_NEW_DETECT ]= INFO_ADDER + 4;//I
-	errCodeBuff[IDX_CATRIGE_ID_ERR] = 24;
-	errCodeBuff[IDX_CATRIGE_MANU_ERR] = 16;
-	errCodeBuff[IDX_CATRIGE_MANU_OVER_ERR] = 26;
-	errCodeBuff[IDX_CATRIGE_ISUE_ERR] = 17;
-	errCodeBuff[IDX_CATRIGE_ISUE_OVER_ERR] = 25;
-	errCodeBuff[IDX_CATRIGE_WATT_ERR] = 19;
-	errCodeBuff[IDX_CATRIGE_FRQ_ERR] = 18;
-	errCodeBuff[IDX_CATRIGE_RESHOT_ERR] = 21;
-	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_1000] = INFO_ADDER + 1;//I
-	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_500] = INFO_ADDER + 2;//I
-	errCodeBuff[IDX_CATRIGE_RESHOT_ZERO] = ALRAM_ADDER + 6;//A
-	errCodeBuff[IDX_CATRIGE_DETECT] = INFO_ADDER + 5;//I
-	errCodeBuff[IDX_CATRIGE_UN_DETECT] = INFO_ADDER + 6;//I
-	errCodeBuff[IDX_RF_COMU_ERR] = 2;
-	errCodeBuff[IDX_RF_STATUS_ERR] = 1;
-	errCodeBuff[IDX_FOOT_CONNECT] = INFO_ADDER + 8;//I
-	errCodeBuff[IDX_FOOT_DISCONNECT] = INFO_ADDER + 9;//I
-	errCodeBuff[IDX_FOOT_DISABLE] = INFO_ADDER + 12;//I
-	errCodeBuff[IDX_CATRIGE_VIBE_DISABLE] = INFO_ADDER + 11;//I
-	errCodeBuff[IDX_CHILER_TEMP_OVER] = 27;
-	errCodeBuff[IDX_AREA_RESET] = 13+INFO_ADDER;
-	errCodeBuff[IDX_POWER_SPECS] = 28;
-	errCodeBuff[IDX_GOTO_IDEL] = ALRAM_ADDER + 5;
+	errCodeBuff[IDX_RF_STATUS_ERR] = ERR_ADDER_1;
+	errCodeBuff[IDX_RF_COMU_ERR] = ERR_ADDER_2;
+	errCodeBuff[IDX_HAND_COMU_ERR] = ERR_ADDER_4;
+	errCodeBuff[IDX_TEMP_OUT] = ERR_ADDER_5;
+	errCodeBuff[IDX_TEMP_LIMIT_UNDER] = ERR_ADDER_6;
+	errCodeBuff[IDX_LEVEL_LOW] = ERR_ADDER_7;
+	errCodeBuff[IDX_FLOW_LIMIT_UNDER] = ERR_ADDER_9;
+	errCodeBuff[IDX_BATTRY_LIMIT_OVER] = ERR_ADDER_10;
+	errCodeBuff[IDX_BATTRY_LIMIT_UNDER] = ERR_ADDER_11;
+	errCodeBuff[IDX_AUTO_CAL_COMU_ERR] = ERR_ADDER_12;
+	errCodeBuff[IDX_PRE_COOL_ERR] = ERR_ADDER_15;
+	errCodeBuff[IDX_CATRIGE_MANU_ERR] = ERR_ADDER_16;
+	errCodeBuff[IDX_CATRIGE_ISUE_ERR] = ERR_ADDER_17;
+	errCodeBuff[IDX_CATRIGE_FRQ_ERR] = ERR_ADDER_18;
+	errCodeBuff[IDX_CATRIGE_WATT_ERR] = ERR_ADDER_19;
+	errCodeBuff[IDX_CATRIGE_RESHOT_ERR] = ERR_ADDER_21;
+	errCodeBuff[IDX_CATRIGE_I2C_ERR] = ERR_ADDER_22;
+	errCodeBuff[IDX_RTC_ERR] = ERR_ADDER_23;
+	errCodeBuff[IDX_CATRIGE_ID_ERR] = ERR_ADDER_24;
+	errCodeBuff[IDX_CATRIGE_ISUE_OVER_ERR] = ERR_ADDER_25;
+	errCodeBuff[IDX_CATRIGE_MANU_OVER_ERR] = ERR_ADDER_26;
+	errCodeBuff[IDX_CHILER_TEMP_OVER] = ERR_ADDER_27;
+	errCodeBuff[IDX_POWER_SPECS] = ERR_ADDER_28;
+	errCodeBuff[IDX_FLOW_LIMIT_STOP] = ERR_ADDER_29;
+	errCodeBuff[IDX_LEVEL_LIMIT] = ERR_ADDER_30;
+
+
+
+	errCodeBuff[IDX_TEMP_LOW] = ALRAM_ADDER_1;//A
+	errCodeBuff[IDX_BATTRY_LIMIT_LOW] = ALRAM_ADDER_4;//A
+	errCodeBuff[IDX_GOTO_IDEL] = ALRAM_ADDER_5;
+	errCodeBuff[IDX_CATRIGE_RESHOT_ZERO] = ALRAM_ADDER_6;//A
+
+	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_1000] = INFO_ADDER_1;//I
+	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_500] = INFO_ADDER_2;//I
+	errCodeBuff[IDX_CATRIGE_NEW_DETECT ]= INFO_ADDER_4;//I
+	errCodeBuff[IDX_CATRIGE_DETECT] = INFO_ADDER_5;//I
+	errCodeBuff[IDX_CATRIGE_UN_DETECT] = INFO_ADDER_6;//I
+	errCodeBuff[IDX_FOOT_CONNECT] = INFO_ADDER_8;//I
+	errCodeBuff[IDX_FOOT_DISCONNECT] = INFO_ADDER_9;//I
+	errCodeBuff[IDX_CATRIGE_VIBE_DISABLE] = INFO_ADDER_11;//I
+	errCodeBuff[IDX_AREA_RESET] = INFO_ADDER_13 ;//I
 
 
 
@@ -3490,7 +3631,7 @@ u8 System_Check_Config()
 				break;
 
 				case STEP4:
-					if(systemCartEnd == 0 || systemCartEnd == 1)
+					if(systemCartEnd == 1)
 					{
 						systemStep = STEP5;
 						System_Circle_Icon(ICON_SYS_CHK_PER_40);
@@ -3505,7 +3646,7 @@ u8 System_Check_Config()
 
 
 				case STEP5:
-					if(systemCartEnd == 0 || systemCartEnd == 1)
+					if(systemCartEnd == 1)
 					{
 						TX_Msg(CMD_GET_ALL_CART_END, 55);
 						TX_Msg(CMD_SYS_CHK_OK, 3);
@@ -4196,9 +4337,7 @@ u8 Cartrige_Set_Config()//
 				TX_Msg(CMD_REMIND_SHOT, textCartrigeBuff[CART_IDX_REMIND_SHOT]);
 			break;
 
-			case KEY_CART12_SET:
-				TX_Msg(CMD_REMIND_SHOT_MAX, textCartrigeBuff[CART_IDX_REMIND_SHOT_MAX]);
-			break;
+
 
 			case KEY_CART13_SET:
 				for(i =0 ;i < 8;i++)
@@ -4247,10 +4386,16 @@ u8 Cartrige_Set_Config()//
 				}
 			break;
 
+			case KEY_CART_TEMP_ON:
+				TX_Msg(CMD_REAL_TD_TEMP, 1);
+			break;
 
+			case KEY_CART_TEMP_OFF:
+				TX_Msg(CMD_REAL_TD_TEMP, 0);
+			break;
 
 			case KEY_CAL_BACK_MAIN:
-
+				TX_Msg(CMD_REAL_TD_TEMP, 0);
 				Page_Change(LCD_MODE_ENGINIEER);
 				returnValue = LCD_MODE_ENGINIEER;
 			break;
@@ -4302,7 +4447,7 @@ u8 Information_Config()//
 					if(infoValue < 0) infoValue = 0;
 
 					textinfoBuff[infoIdx] = infoValue;
-					add = (u16)(INFO_NUM_SATAT_ADDR + (infoIdx-1)*0x02);
+					add = (u16)(INFO_NUM_RTC_ADDR + (infoIdx-1)*0x02);
 					sys_write_vp(add,(u8*)&infoValue,2);
 
 
@@ -4317,6 +4462,7 @@ u8 Information_Config()//
 				case BTN_INFO_RF_AREA_ALL_EN:
 					TX_Msg(CMD_RF_AREA_ALL_EN, 1);
 				break;
+
 				case BTN_INFO_RF_AREA_ALL_DIS:
 					TX_Msg(CMD_RF_AREA_ALL_EN, 0);
 				break;
@@ -4590,7 +4736,8 @@ void Lcd_Init()//
 	int j = 0;
 	const u16 iconStandby = ICON_STANDBY_BOX;//ICON_MAIN_STANDBY;
 	u32 defultWatt =0;
-
+	u32 FwVer1, FwVer2, FwVer3;
+	u32 uiDsVer1, uiDsVer2, uiDsVer3;
 	System_Circle_Icon(ICON_SYS_CHK_PER_0);
 
 	sys_delay_ms(500);
@@ -4681,6 +4828,20 @@ void Lcd_Init()//
 		textinfoBuff[i] = 0;
 	}
 
+	FwVer1 = UI_FW_VER_1;
+	FwVer2 = UI_FW_VER_2;
+	FwVer3 = UI_FW_VER_3;
+	sys_write_vp(INFO_NUM_UI_FW_ADDR_1,(u8*)&FwVer1,2);
+	sys_write_vp(INFO_NUM_UI_FW_ADDR_2,(u8*)&FwVer2,2);
+	sys_write_vp(INFO_NUM_UI_FW_ADDR_3,(u8*)&FwVer3,2);
+
+	uiDsVer1 = UI_DESIGN_VER_1;
+	uiDsVer2 = UI_DESIGN_VER_2;
+	uiDsVer3 = UI_DESIGN_VER_3;
+	sys_write_vp(INFO_NUM_UI_DESING_ADDR_1,(u8*)&uiDsVer1,2);
+	sys_write_vp(INFO_NUM_UI_DESING_ADDR_2,(u8*)&uiDsVer2,2);
+	sys_write_vp(INFO_NUM_UI_DESING_ADDR_3,(u8*)&uiDsVer3,2);
+
 	Watt_All_Zero();
 	Watt_Exp_zero();
 
@@ -4724,7 +4885,6 @@ void Lcd_Init()//
 
 	catridgeRxErrCnt = 0;
 	popupYpos = 290;
-	remindShotMax = 0;
 	remindShot = 0;
 	powerSpecs = 0;
 	rfAreaNo = 0;
