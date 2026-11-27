@@ -414,6 +414,7 @@
 
 
 
+
 //page14 use num
 
 
@@ -455,6 +456,8 @@
 #define CART_REAL_TEMP8_ADDR      		0x2AAE
 
 #define CART_VALUE_END_ADDR       		0x2AAE
+
+
 
 //page14 un use
 
@@ -829,6 +832,7 @@ typedef enum
 	IDX_RF_AREA_ALL  = 0,
 	IDX_RF_AREA_3  = 1,
 	IDX_RF_AREA_4  = 2,
+
 } TOUCH_E;
 
 
@@ -963,6 +967,7 @@ typedef enum
 	KEY_CART_SET_REGI,
 	KEY_CART_TEMP_ON,
 	KEY_CART_TEMP_OFF,
+
 
 	//DEVICE_STATUS
 
@@ -1868,6 +1873,9 @@ xdata u16 errTimeStampBuff[50];
 xdata u8 catridgeRxErrCnt;
 xdata u16 popupYpos;
 xdata u8 rfAreaNo;
+
+xdata u8 id_buf[18];
+xdata u8 id_len;
 
 void Light_Change(u16 light);
 void Volume_Change(u8       id, u16 volume);
@@ -3437,6 +3445,79 @@ void Cartrige_Parts()//
 
 }
 
+void Text_Write(u16 addr, const u8 *str)
+{
+    u8 buf[32];
+    u8 i = 0;
+
+    while (str[i] && i < 30)
+    {
+        buf[i] = str[i];
+        i++;
+    }
+    if (i & 1) buf[i++] = 0xFF;     // 홀수면 패딩
+    buf[i++] = 0xFF;                // word 정렬된 0xFFFF
+    buf[i++] = 0xFF;
+    sys_write_vp(addr, buf, i / 2);
+}
+
+void Text_Write_ORG(u16 addr, const u8* str)
+{
+	u8 buf[32];
+	u8 i = 0;
+
+	while (str[i] && i < 30)
+	{
+		buf[i] = str[i];
+		i++;
+	}
+	buf[i++] = 0xFF;
+	buf[i++] = 0xFF;
+	sys_write_vp(addr, buf, (i + 1) / 2);   /* 워드 단위 */
+}
+
+void TEXT_Refresh(void)
+{
+    u8 n = id_len;
+    if (n & 1) id_buf[n++] = 0xFF;
+    id_buf[n++] = 0xFF;
+    id_buf[n++] = 0xFF;
+    sys_write_vp(0x2AC0, id_buf, n / 2);
+}
+
+void TEXT_Add(u8 c)
+{
+    if (id_len < 17)
+    {
+    	id_buf[id_len++] = c;
+    	TEXT_Refresh();
+    }
+}
+void TEXT_Del()
+{
+    if (id_len > 0)
+    {
+    	id_len--;
+    	id_buf[id_len] = 0;
+    	TEXT_Refresh();
+    }
+}
+void TEXT_Clear()
+{
+	int i;
+	for(i =0 ;i < 18;i++)
+	{
+		id_buf[i] = 0;
+	}
+	id_len = 14;
+   	TEXT_Refresh();
+   	id_len = 0;
+}
+void TEXT_Passing()
+{
+
+}
+
 
 void Shot_Sound_Play()
 {
@@ -4274,23 +4355,47 @@ u8 Cartrige_Set_Config()//
 			case KEY_DEL:
 			case KEY_CLEAR:
 				if(cartTouch == 0) break;
+				if(cartIdx != CART_IDX_CART_ID)
+				{
+					if(btn==KEY_0) cartValue = cartValue*10 + 0;
+					else if(btn==KEY_DEL && cartValue) cartValue = cartValue/10;
+					else if(btn==KEY_CLEAR) cartValue = 0;
+					else cartValue = cartValue*10 + btn;
 
-				if(btn==KEY_0) cartValue = cartValue*10 + 0;
-				else if(btn==KEY_DEL && cartValue) cartValue = cartValue/10;
-				else if(btn==KEY_CLEAR) cartValue = 0;
-				else cartValue = cartValue*10 + btn;
+					if(cartValue < 0) cartValue = 0;
 
-				if(cartValue < 0) cartValue = 0;
+					textCartrigeBuff[cartIdx] = cartValue;
+					add = (u16)(CART_VALUE_SATAT_ADDR + (cartIdx-1)*0x02);
+					sys_write_vp(add,(u8*)&cartValue,2);
+				}
+				else
+				{
+					if(btn==KEY_DEL)TEXT_Del();
+					else if(btn==KEY_CLEAR) TEXT_Clear();
+					else if(btn==KEY_0) TEXT_Add((u8)(0x30));
+					else TEXT_Add((u8)(btn + 0x30));
+				}
 
-				textCartrigeBuff[cartIdx] = cartValue;
-				add = (u16)(CART_VALUE_SATAT_ADDR + (cartIdx-1)*0x02);
-				sys_write_vp(add,(u8*)&cartValue,2);
 
 
 			break;
 
 			case KEY_CART1_SET:
-				TX_Msg(CMD_CART_ID, textCartrigeBuff[CART_IDX_CART_ID]);
+				if((id_len==10)
+				&&(id_buf[3]=='-')
+				&&(id_buf[5]=='-')
+				&&('A' <= id_buf[2] && id_buf[2] <='L')
+				&&('A' <= id_buf[4] && id_buf[4] <='C'))
+				{
+
+				}
+				else
+				{
+
+				}
+
+
+//				TX_Msg(CMD_CART_ID, textCartrigeBuff[CART_IDX_CART_ID]);
 			break;
 
 			case KEY_CART2_SET:
@@ -4399,6 +4504,27 @@ u8 Cartrige_Set_Config()//
 				Page_Change(LCD_MODE_ENGINIEER);
 				returnValue = LCD_MODE_ENGINIEER;
 			break;
+
+			case 'A':
+			case 'B':
+			case 'C':
+			case 'D':
+			case 'E':
+			case 'F':
+			case 'G':
+			case 'H':
+			case 'I':
+			case 'J':
+			case 'K':
+			case 'L':
+			case '-':
+				if(cartIdx == CART_IDX_CART_ID)
+				{
+					TEXT_Add((u8)btn);
+				}
+
+			break;
+
 
 
 		}
@@ -4845,7 +4971,7 @@ void Lcd_Init()//
 	Watt_All_Zero();
 	Watt_Exp_zero();
 
-	onTimeCalv = 7;
+	onTimeCalv = 30;
 	sys_write_vp(CALIV_PULSETIME_NUM_NUM_ADDR,(u8*)&onTimeCalv ,4);
 
 //	XY_Pop(1);
@@ -4889,7 +5015,13 @@ void Lcd_Init()//
 	powerSpecs = 0;
 	rfAreaNo = 0;
 
+	id_len = 0;
+	for(i =0 ;i < 18;i++)
+	{
+		id_buf[i] = 0;
+	}
 	ErrCode_Init();
+	Text_Write(0x2AC0, "26K-A0001");
 
 #if 1
 	lcdPage = LCD_MODE_INIT;
