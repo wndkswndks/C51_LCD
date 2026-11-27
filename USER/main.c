@@ -455,7 +455,9 @@
 #define CART_REAL_TEMP7_ADDR      		0x2AAC
 #define CART_REAL_TEMP8_ADDR      		0x2AAE
 
-#define CART_VALUE_END_ADDR       		0x2AAE
+#define CART_VALUE_CART_ID_TEXT_ADDR     0x2AC0
+
+#define CART_VALUE_END_ADDR       		0x2AC0
 
 
 
@@ -1038,6 +1040,7 @@ typedef enum
 	CMD_RF_AREA_3_EN	= 25,
 	CMD_RF_AREA_4_EN	= 26,
 	CMD_RF_AREA_SEL = 27,
+	CMD_SDCARD_READ = 28,
 
 	CMD_TEMP_OFFSET = 29,
 	CMD_CALIV_SHOT = 30,
@@ -1045,7 +1048,7 @@ typedef enum
 	CMD_ALRAM = 32,
 	CMD_DEBUG_ERR_CRL = 33,
 	CMD_OK = 34,
-	CMD_CART_ID  = 35,
+	CMD_CART_ID_HEAD  = 35,
 	CMD_MANUFAC_YY = 36,
 	CMD_MANUFAC_MM = 37,
 	CMD_MANUFAC_DD = 38,
@@ -1063,6 +1066,7 @@ typedef enum
 	CMD_CART_ALLOW = 51,
 	CMD_VIBE_LEVEL = 52,
 	CMD_DEBUG_VIBE = 53,
+	CMD_CART_ID_TEAL  = 54,
 
 
 	CMD_CATRIDGE_STATUS    = 56,
@@ -1881,6 +1885,8 @@ void Light_Change(u16 light);
 void Volume_Change(u8       id, u16 volume);
 void Event_PopUp(u16 eventData);
 void Area_Reset(u8 rst);
+void Parssing_Cart_ID_H(u16 num);
+void Parssing_Cart_ID_T(u16 num);
 
 
 void Debug_Print(int num, int debugData)
@@ -2555,7 +2561,7 @@ void Check_CartAllData()
 {
 	int i = 0;
 
-	HP_Cmd_Recall(CMD_CART_ID, cartId);
+//	HP_Cmd_Recall(CMD_CART_ID_HEAD, cartId);
 	HP_Cmd_Recall(CMD_MANUFAC_YY, manufacYY);
 	HP_Cmd_Recall(CMD_MANUFAC_MM, manufacMM);
 	HP_Cmd_Recall(CMD_MANUFAC_DD, manufacDD);
@@ -2686,6 +2692,7 @@ void Device_Satatus_Passing(u16 passingValue)
 
 }
 
+
 void RX_Parssing_Config()
 {
 	u16 add = 0;
@@ -2724,11 +2731,14 @@ void RX_Parssing_Config()
 				SYS_CHK_OK(value);
 			break;
 
-			case CMD_CART_ID:
-				cartId = value;
-				textCartrigeBuff[CART_IDX_CART_ID] = value;
-				sys_write_vp(CART_VALUE_CART_ID_ADDR,(u8*)&cartId ,2);
+			case CMD_CART_ID_HEAD:
+				Parssing_Cart_ID_H(value);
 			break;
+
+			case CMD_CART_ID_TEAL:
+				Parssing_Cart_ID_T(value);
+			break;
+
 
 			case CMD_MANUFAC_YY:
 				manufacYY = value;
@@ -3461,48 +3471,33 @@ void Text_Write(u16 addr, const u8 *str)
     sys_write_vp(addr, buf, i / 2);
 }
 
-void Text_Write_ORG(u16 addr, const u8* str)
-{
-	u8 buf[32];
-	u8 i = 0;
-
-	while (str[i] && i < 30)
-	{
-		buf[i] = str[i];
-		i++;
-	}
-	buf[i++] = 0xFF;
-	buf[i++] = 0xFF;
-	sys_write_vp(addr, buf, (i + 1) / 2);   /* 워드 단위 */
-}
-
-void TEXT_Refresh(void)
+void Text_Refresh(void)
 {
     u8 n = id_len;
     if (n & 1) id_buf[n++] = 0xFF;
     id_buf[n++] = 0xFF;
     id_buf[n++] = 0xFF;
-    sys_write_vp(0x2AC0, id_buf, n / 2);
+    sys_write_vp(CART_VALUE_CART_ID_TEXT_ADDR, id_buf, n / 2);
 }
 
-void TEXT_Add(u8 c)
+void Text_Add(u8 c)
 {
     if (id_len < 17)
     {
     	id_buf[id_len++] = c;
-    	TEXT_Refresh();
+    	Text_Refresh();
     }
 }
-void TEXT_Del()
+void Text_Del()
 {
     if (id_len > 0)
     {
     	id_len--;
     	id_buf[id_len] = 0;
-    	TEXT_Refresh();
+    	Text_Refresh();
     }
 }
-void TEXT_Clear()
+void Text_Clear()
 {
 	int i;
 	for(i =0 ;i < 18;i++)
@@ -3510,13 +3505,50 @@ void TEXT_Clear()
 		id_buf[i] = 0;
 	}
 	id_len = 14;
-   	TEXT_Refresh();
+   	Text_Refresh();
    	id_len = 0;
 }
-void TEXT_Passing()
+void Tx_Cart_ID()
 {
+	u8 idx[10];
+	u16 head, teal;
+	idx[0] = id_buf[0] - '0'; //0~9
+	idx[1] = id_buf[1] - '0'; //0~9
+	idx[2] = id_buf[2] - 'A';// A~L
+
+	head = (idx[0]*1000) + (idx[1]*100) + idx[2];
+	TX_Msg(CMD_CART_ID_HEAD, head);
+
+	idx[4] = id_buf[4] - 'A';//A~C
+	idx[6] = id_buf[6] - '0'; //0~9
+	idx[7] = id_buf[7] - '0'; //0~9
+	idx[8] = id_buf[8] - '0'; //0~9
+	idx[9] = id_buf[9] - '0'; //0~9
+	teal = (idx[4]*10000) + (idx[6]*1000) + (idx[7]*100) + (idx[8]*10) + idx[9];
+	TX_Msg(CMD_CART_ID_TEAL, teal);
 
 }
+void Parssing_Cart_ID_H(u16 num)
+{
+	u8 MM;
+	id_buf[0] = (num/1000)+'0';
+	id_buf[1] = ((num%1000)/100)+'0';
+	MM = (num%100) + 'A';
+	id_buf[2] = MM;
+	id_buf[3] = '-';
+}
+void Parssing_Cart_ID_T(u16 num)
+{
+	id_buf[4] = (num/10000)+'A';
+	id_buf[5] = '-';
+	id_buf[6] = ((num%10000)/1000)+'0';
+	id_buf[7] = ((num%1000)/100)+'0';
+	id_buf[8] = ((num%100)/10)+'0';
+	id_buf[9] = (num%10)+'0';
+	id_len = 10;
+	Text_Refresh();
+}
+
 
 
 void Shot_Sound_Play()
@@ -4370,10 +4402,10 @@ u8 Cartrige_Set_Config()//
 				}
 				else
 				{
-					if(btn==KEY_DEL)TEXT_Del();
-					else if(btn==KEY_CLEAR) TEXT_Clear();
-					else if(btn==KEY_0) TEXT_Add((u8)(0x30));
-					else TEXT_Add((u8)(btn + 0x30));
+					if(btn==KEY_DEL)Text_Del();
+					else if(btn==KEY_CLEAR) Text_Clear();
+					else if(btn==KEY_0) Text_Add((u8)(0x30));
+					else Text_Add((u8)(btn + 0x30));
 				}
 
 
@@ -4387,15 +4419,16 @@ u8 Cartrige_Set_Config()//
 				&&('A' <= id_buf[2] && id_buf[2] <='L')
 				&&('A' <= id_buf[4] && id_buf[4] <='C'))
 				{
-
+					Tx_Cart_ID();
+					Volume_Change(3, volumeLevel);
 				}
 				else
 				{
-
+					Volume_Change(15, volumeLevel);
 				}
 
 
-//				TX_Msg(CMD_CART_ID, textCartrigeBuff[CART_IDX_CART_ID]);
+//				TX_Msg(CMD_CART_ID_HEAD, textCartrigeBuff[CART_IDX_CART_ID]);
 			break;
 
 			case KEY_CART2_SET:
@@ -4520,7 +4553,7 @@ u8 Cartrige_Set_Config()//
 			case '-':
 				if(cartIdx == CART_IDX_CART_ID)
 				{
-					TEXT_Add((u8)btn);
+					Text_Add((u8)btn);
 				}
 
 			break;
@@ -5021,7 +5054,7 @@ void Lcd_Init()//
 		id_buf[i] = 0;
 	}
 	ErrCode_Init();
-	Text_Write(0x2AC0, "26K-A0001");
+	Text_Write(CART_VALUE_CART_ID_TEXT_ADDR, "26K-A0001");
 
 #if 1
 	lcdPage = LCD_MODE_INIT;
