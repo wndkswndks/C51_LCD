@@ -80,6 +80,8 @@
 #define EVENT_OK_L_ADDR		 		0x2126
 #define RF_AREA_ADDR		 		0x2128
 
+#define EXHIBIT_LONG_BTN_ADDR	    0x212A
+
 //page1 use num
 
 #define ENERGY_NUM_ADDR 			0x2150
@@ -410,13 +412,9 @@
 #define CART_POINT_24_ADDR      0x2A3E
 #define CART_POINT_25_ADDR      0x2A40
 #define CART_POINT_26_ADDR      0x2A42
-
-
-
-
+#define CART_POINT_27_ADDR      0x2A44
 
 //page14 use num
-
 
 #define CART_VALUE_SATAT_ADDR       	0x2A50
 #define CART_VALUE_CART_ID_ADDR       	0x2A50
@@ -445,6 +443,7 @@
 #define CART_TEMP8_OFFSET_ADDR      	0x2A7E//24
 #define CART_VALUE_STATUS_ADDR      	0x2A80//25
 #define CART_POWER_SPECS_ADDR      		0x2A82//26
+#define CART_NTC_NO_ADDR      			0x2A84//27
 
 #define CART_REAL_TEMP1_ADDR      		0x2AA0
 #define CART_REAL_TEMP2_ADDR      		0x2AA2
@@ -764,6 +763,7 @@ typedef enum
 	CART_IDX_TEMP_OFFS_8 = 24,
 	CART_IDX_STATUS = 25,
 	CART_IDX_POWER_SPECS = 26,
+	CART_IDX_NTC_NO = 27,
 
 
 	INFO_IDX_DUMY = 0,
@@ -801,19 +801,27 @@ typedef enum
 	IDX_DEBUG_TEMP 			= 1,
 	IDX_DEBUG_PWM_DUTY 		= 2,
 	IDX_DEBUG_HAND_COMMU = 3,
-	IDX_DEBUG_RF_COMMU 		= 4,
-	IDX_DEBUG_SOL_STATUS 	= 5,
-	IDX_DEBUG_RTC_BATTRY 	= 6,
-	IDX_DEBUG_FLOW_SENSOR   = 7,
-	IDX_DEBUG_LEVEL_SENSOR  = 8,
-	IDX_DEBUG_INSERT_HP		= 9,
-	IDX_DEBUG_DETECTE_CART = 10,
+	IDX_DEBUG_DETECTE_CART = 4,
+	IDX_DEBUG_PTR_STATUS 	= 5,
+
+	IDX_DEBUG_FLOW_SENSOR   = 6,
+	IDX_DEBUG_SOL_STATUS 	= 7,
+	IDX_DEBUG_CHIL_STATUS 	= 8,
+	IDX_DEBUG_CHILLER_TEMP 	= 9,
+
+	IDX_DEBUG_RF_COMMU 		= 10,
 	IDX_DEBUG_RF_STATUS 	= 11,
 	IDX_DEBUG_RF_TEMP 		= 12,
 	IDX_DEBUG_RF_ERR_NO 	= 13,
-	IDX_DEBUG_PTR_STATUS 	= 14,
-	IDX_DEBUG_CHILLER_TEMP 	= 15,
-	IDX_DEBUG_CHIL_STATUS 	= 16,
+
+	IDX_DEBUG_RTC_BATTRY 	= 14,
+	IDX_DEBUG_LEVEL_SENSOR  = 15,
+	IDX_DEBUG_INSERT_HP		= 16,
+
+
+
+
+
 
 	SWITCH_HAND_FOOT_NO = 0,
 	SWITCH_HAND = 1,
@@ -833,7 +841,8 @@ typedef enum
 
 	IDX_RF_AREA_ALL  = 0,
 	IDX_RF_AREA_3  = 1,
-	IDX_RF_AREA_4  = 2,
+	IDX_RF_AREA_NONE  = 2,
+	IDX_RF_AREA_3_FIX  = 3,
 
 } TOUCH_E;
 
@@ -863,6 +872,7 @@ typedef enum
 	BTN_MAIN_ERR_DEBUG_IGNOR = 20,
 	BTN_MAIN_ERR_DEBUG_NOT_IGNOR = 21,
 	BTN_MAIN_RF_AREA = 22,
+	BTN_MAIN_EXHIBITION = 23,
 
 
 
@@ -1068,7 +1078,7 @@ typedef enum
 	CMD_DEBUG_VIBE = 53,
 	CMD_CART_ID_TEAL  = 54,
 
-
+	CMD_COOL_ON_OFF  = 55,
 	CMD_CATRIDGE_STATUS    = 56,
 	CMD_CATRIDGE_EVENT= 57,
 	CMD_FRQ_REQ = 58,
@@ -1345,9 +1355,8 @@ typedef enum
 
 	ICON_AREA_FULL = 8,
 	ICON_AREA_3 = 9,
-	ICON_AREA_4 = 10,
-
-	ICON_SETTING_BOLL = 11,// 소스내에는 없음
+	ICON_AREA_NONE = 10,
+	ICON_AREA_3_FIX = 11,
 
 
 	ICON_MAIN_POP = 12,
@@ -1611,20 +1620,11 @@ typedef enum
 	IDX_CATRIGE_VIBE_DISABLE = 42,
 	IDX_HP_EVENT_END = 43, //~~~~~
 
-
     //------------------------------
     IDX_RF_EVENT_START = 46,
     IDX_RF_COMU_ERR = IDX_RF_EVENT_START,
     IDX_RF_STATUS_ERR = 47,
     IDX_RF_EVENT_END = 48, //~~~~~
-
-    //------------------------------
-    IDX_LCD_COMU_ERR,          //
-    IDX_LCD_TIMEOUT,           //
-    IDX_IS_CURRNTSHOT_RESET,   //
-    IDX_IS_TOTALJULE_RESET,    //
-    IDX_CATRIGE_NEW,           //
-    IDX_ERROR_MAX,             //
 
 }  ERROR_IDX_E;
 
@@ -1785,7 +1785,7 @@ xdata u8 flashBuff[174];
 
 xdata u16 textFrqBuff[8];
 xdata u16 textWattBuff[85];
-xdata int textCartrigeBuff[26];
+xdata int textCartrigeBuff[28];
 //xdata u16 textCartrigeBuff[25];
 xdata u16 textinfoBuff[20];
 xdata u16 cmdBuff[4][2];
@@ -1793,6 +1793,7 @@ xdata u16 cmdBuff[4][2];
 xdata u8 wattIdxMain = 0;
 xdata u16 iconMove;
 
+xdata int ntcNo = 0;
 
 
 
@@ -1880,9 +1881,10 @@ xdata u8 rfAreaNo;
 
 xdata u8 id_buf[18];
 xdata u8 id_len;
-
+xdata u8 sysChkDone;
+xdata u32 ExhibitBtnCnt;
 void Light_Change(u16 light);
-void Volume_Change(u8       id, u16 volume);
+void MP3_Play(u8       id, u16 volume);
 void Event_PopUp(u16 eventData);
 void Area_Reset(u8 rst);
 void Parssing_Cart_ID_H(u16 num);
@@ -1979,7 +1981,7 @@ void Flash_Read()////
 	volumeLevel = (u16)flashBuff[IDX_FLASH_VOLRUME];
 
 	Light_Change(lightLevel);
-	Volume_Change(1, volumeLevel);//intro
+	MP3_Play(1, volumeLevel);//intro
 }
 
 
@@ -2044,7 +2046,7 @@ void Light_Change(u16 light)
  	sys_write_vp(0x0082,buf,2);
 }
 
-void Volume_Change(u8       id, u16 volume)
+void MP3_Play(u8       id, u16 volume)
 {
 	u8 buf[4];
 
@@ -2183,45 +2185,6 @@ void Err_Code_Clear()
 	{
 		sys_write_vp(EVENT_ICON_ADDR,(u8*)&eventCodeIcon ,2);
 		sys_write_vp(EVENT_CODE_ADDR,(u8*)&eventNumIcon ,2);
-	}
-}
-
-void Evnt_Ascii_Msg(u8 num)
-{
-	const u16 add = ERROR_EVENT_ADDR;
-	Ascii_Clear(add);
-	switch (num)
-	{
-	case IDX_TEMP_OUT:				  Ascii_text("TEMP_OUT", add);	break;
-	case IDX_TEMP_LIMIT_UNDER:		  Ascii_text("TEMP_LIMIT_UNDER", add);	break;
-	case IDX_TEMP_LOW:				  Ascii_text("TEMP_LOW", add);	break;
-	case IDX_FLOW_LIMIT_UNDER:		  Ascii_text("FLOW_LIMIT_UNDER", add);	break;
-//	case IDX_FLOW_ZERO_IDX: 		  Ascii_text("FLOW_ZERO_IDX", add);	 break;
-	case IDX_LEVEL_LOW: 			  Ascii_text("LEVEL_LOW", add);	 break;
-	case IDX_AUTO_CAL_COMU_ERR: 	  Ascii_text("AUTO_CAL_COMU_ERR", add);	 break;
-	case IDX_BATTRY_LIMIT_OVER: 	  Ascii_text("BATTRY_LIMIT_OVER", add);	 break;
-	case IDX_BATTRY_LIMIT_UNDER:	  Ascii_text("BATTRY_LIMIT_UNDER", add);   break;
-	case IDX_BATTRY_LIMIT_LOW:		  Ascii_text("BATTRY_LIMIT_LOW", add);	break;
-	case IDX_RTC_ERR:				  Ascii_text("RTC_ERR", add);   break;
-	case IDX_PRE_COOL_ERR:			  Ascii_text("PRE_COOL_ERR", add);	break;
-	case IDX_HAND_COMU_ERR: 		  Ascii_text("HAND_COMU_ERR", add);	 break;
-	case IDX_CATRIGE_ID_ERR:		  Ascii_text("CATRIGE_ID_ERR", add);   break;
-	case IDX_CATRIGE_MANU_ERR:		  Ascii_text("CATRIGE_MANU_ERR", add);	break;
-	case IDX_CATRIGE_MANU_OVER_ERR:   Ascii_text("CATRIGE_MANU_OVER_ERR", add);	 break;
-	case IDX_CATRIGE_ISUE_ERR:		  Ascii_text("CATRIGE_ISUE_ERR", add);	break;
-	case IDX_CATRIGE_ISUE_OVER_ERR:   Ascii_text("CATRIGE_ISUE_OVER_ERR", add);	 break;
-	case IDX_CATRIGE_WATT_ERR:		  Ascii_text("CATRIGE_WATT_ERR", add);	break;
-	case IDX_CATRIGE_FRQ_ERR:		  Ascii_text("CATRIGE_FRQ_ERR", add);   break;
-	case IDX_CATRIGE_RESHOT_ERR:	  Ascii_text("CATRIGE_RESHOT_ERR", add);   break;
-	case IDX_CATRIGE_RESHOT_LOW_1000:	  Ascii_text("CATRIGE_RESHOT_LOW", add);   break;
-	case IDX_CATRIGE_RESHOT_ZERO:	  Ascii_text("CATRIGE_RESHOT_ZERO", add);   break;
-	case IDX_CATRIGE_DETECT:		  Ascii_text("CATRIGE_DETECT", add);   break;
-	case IDX_CATRIGE_UN_DETECT: 	  Ascii_text("CATRIGE_UN_DETECT", add);	 break;
-	case IDX_RF_COMU_ERR:			  Ascii_text("RF_COMU_ERR", add);   break;
-	case IDX_RF_STATUS_ERR: 		  Ascii_text("RF_STATUS_ERR", add);	 break;
-	case IDX_IS_CURRNTSHOT_RESET:	  Ascii_text("IS_CURRNTSHOT_RESET", add);	 break;
-  	case IDX_IS_TOTALJULE_RESET:	  Ascii_text("IS_TOTALJULE_RESET", add);	 break;
-
 	}
 }
 
@@ -2488,7 +2451,7 @@ void Event_PopUp(u16 eventData)
 
 	Evnt_Msg_Up(errData);
 	Err_Code_Select(errData);
-	Volume_Change(6, volumeLevel);
+	MP3_Play(6, volumeLevel);
 }
 
 void Event_PopDown_Ok(u8 status)
@@ -2609,45 +2572,45 @@ void Device_Satatus_Passing(u16 passingValue)
 			else sys_write_vp(DEBUG_STATUS_3_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_RF_COMMU:
+		case IDX_DEBUG_DETECTE_CART:
 			sys_write_vp(DEBUG_DATA_4_ADDR, (u8*)&statusData ,2);
-			if(0<=statusData && statusData<5) sys_write_vp(DEBUG_STATUS_4_ADDR, (u8*)&iconSatusOk ,2);
+			if(statusData == 0) sys_write_vp(DEBUG_STATUS_4_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_4_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_SOL_STATUS:
+		case IDX_DEBUG_PTR_STATUS:
 			sys_write_vp(DEBUG_DATA_5_ADDR, (u8*)&statusData ,2);
-			if(0<=statusData && statusData<=1) sys_write_vp(DEBUG_STATUS_5_ADDR, (u8*)&iconSatusOk ,2);
+			if(statusData == 1) sys_write_vp(DEBUG_STATUS_5_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_5_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_RTC_BATTRY:
+		case IDX_DEBUG_FLOW_SENSOR:
 			sys_write_vp(DEBUG_DATA_6_ADDR, (u8*)&statusData ,2);
-			if(1<=statusData && statusData<40) sys_write_vp(DEBUG_STATUS_6_ADDR, (u8*)&iconSatusOk ,2);
+			if(3<=statusData && statusData<35) sys_write_vp(DEBUG_STATUS_6_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_6_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_FLOW_SENSOR:
+		case IDX_DEBUG_SOL_STATUS:
 			sys_write_vp(DEBUG_DATA_7_ADDR, (u8*)&statusData ,2);
-			if(3<=statusData && statusData<35) sys_write_vp(DEBUG_STATUS_7_ADDR, (u8*)&iconSatusOk ,2);
+			if(0<=statusData && statusData<=1) sys_write_vp(DEBUG_STATUS_7_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_7_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_LEVEL_SENSOR:
+		case IDX_DEBUG_CHIL_STATUS:
 			sys_write_vp(DEBUG_DATA_8_ADDR, (u8*)&statusData ,2);
-			if(2<=statusData && statusData<=3) sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusOk ,2);
+			if(statusData == 1) sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_8_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_INSERT_HP:
+		case IDX_DEBUG_CHILLER_TEMP:
 			sys_write_vp(DEBUG_DATA_9_ADDR, (u8*)&statusData ,2);
-			if(statusData == 1) sys_write_vp(DEBUG_STATUS_9_ADDR, (u8*)&iconSatusOk ,2);
+			if(0<=statusData && statusData<60) sys_write_vp(DEBUG_STATUS_9_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_9_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_DETECTE_CART:
+		case IDX_DEBUG_RF_COMMU:
 			sys_write_vp(DEBUG_DATA_10_ADDR, (u8*)&statusData ,2);
-			if(statusData == 0) sys_write_vp(DEBUG_STATUS_10_ADDR, (u8*)&iconSatusOk ,2);
+			if(0<=statusData && statusData<5) sys_write_vp(DEBUG_STATUS_10_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_10_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
@@ -2669,25 +2632,24 @@ void Device_Satatus_Passing(u16 passingValue)
 			else sys_write_vp(DEBUG_STATUS_13_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_PTR_STATUS:
+		case IDX_DEBUG_RTC_BATTRY:
 			sys_write_vp(DEBUG_DATA_14_ADDR, (u8*)&statusData ,2);
-			if(statusData == 1) sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusOk ,2);
+			if(1<=statusData && statusData<40) sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_CHILLER_TEMP:
+
+		case IDX_DEBUG_LEVEL_SENSOR:
 			sys_write_vp(DEBUG_DATA_15_ADDR, (u8*)&statusData ,2);
-			if(0<=statusData && statusData<60) sys_write_vp(DEBUG_STATUS_15_ADDR, (u8*)&iconSatusOk ,2);
+			if(2<=statusData && statusData<=3) sys_write_vp(DEBUG_STATUS_15_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_15_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
-		case IDX_DEBUG_CHIL_STATUS:
+		case IDX_DEBUG_INSERT_HP:
 			sys_write_vp(DEBUG_DATA_16_ADDR, (u8*)&statusData ,2);
 			if(statusData == 1) sys_write_vp(DEBUG_STATUS_16_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_16_ADDR, (u8*)&iconSatusErr ,2);
 		break;
-
-
 	}
 
 }
@@ -2921,6 +2883,13 @@ void RX_Parssing_Config()
 
 			break;
 
+			case CMD_ADC_CHANGE:
+				ntcNo = value;
+				textCartrigeBuff[CART_IDX_NTC_NO] = value;
+				sys_write_vp(CART_NTC_NO_ADDR,(u8*)&ntcNo ,2);
+			break;
+
+
 			case CMD_TEMPERATURE_SHOT:
 				temperature = value;
 				sys_write_vp(TEMP_DEBUG_NUM_ADDR,(u8*)&temperature ,2);
@@ -2945,7 +2914,7 @@ void RX_Parssing_Config()
 					else if(rdyStnbyMode == STATUS_TRET)
 					{
 						lcon_Printf(CIRCLE_WATE_ADDR ,ICON_READY_BOX);
-						Volume_Change(6, volumeLevel);
+						MP3_Play(6, volumeLevel);
 					}
 					else if(rdyStnbyMode == STATUS_PRECOOLING)
 					{
@@ -2979,13 +2948,13 @@ void RX_Parssing_Config()
 					sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
 					shotSum++;
 					sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
-					Volume_Change(10, volumeLevel);
+					MP3_Play(10, volumeLevel);
 
 				}
 				else if(value == LCD_EXP_END)
 				{
 					expFlag = 0;
-					Volume_Change(4, volumeLevel);
+					MP3_Play(4, volumeLevel);
 
 //					Volume_Off(1, 0);
 
@@ -2995,7 +2964,7 @@ void RX_Parssing_Config()
 
 			case CMD_FORCE_STOP:
 				expFlag = 0;
-				Volume_Change(4, volumeLevel);
+				MP3_Play(4, volumeLevel);
 			break;
 
 
@@ -3115,21 +3084,31 @@ void RX_Parssing_Config()
 						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_3);
 					break;
 
-					case IDX_RF_AREA_4:
-						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_4);
+					case IDX_RF_AREA_NONE:
+						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_NONE);
+					break;
+
+					case IDX_RF_AREA_3_FIX:
+						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_3_FIX);
 					break;
 				}
 				rfAreaNo = value;
 			break;
 
 			case CMD_CONTECT_CHK:
-				if (value==1) Volume_Change(7, volumeLevel);
-				else Volume_Change(6, volumeLevel);
+				if (value==1) MP3_Play(7, volumeLevel);
+				else MP3_Play(6, volumeLevel);
 
 
 			break;
 
-
+			case CMD_COOL_ON_OFF:
+				if (value==0)
+				{
+					lcdPage = LCD_MODE_INIT;
+					Page_Change(LCD_MODE_INIT);
+				}
+			break;
 
 			default:
 				if(CMD_TRANDU1_FRQ <= cmd && cmd <=CMD_TRANDU7_FRQ)
@@ -3209,7 +3188,7 @@ void Cartrige_Init()
 	int value =0;
 
 	int i;
-	for(i =1 ;i <26; i++)
+	for(i =1 ;i <28; i++)
 	{
 		add = (u16)(CART_VALUE_SATAT_ADDR + (i-1)*0x02);
 		value = textCartrigeBuff[i];
@@ -3344,7 +3323,7 @@ void Main_LongKey(u16 keyAddr, u16 cmd, u16 upDn, u16 agingTrg, u8 max, u8 min, 
 //	Aging_Up_Button();
 	if(key || agingLongFlag == agingTrg)
 	{
-		Volume_Change(15, volumeLevel);
+		MP3_Play(15, volumeLevel);
 		agingLongFlag = 0;
 		TX_Msg(cmd, upDn);
 		key= 0;
@@ -3352,6 +3331,29 @@ void Main_LongKey(u16 keyAddr, u16 cmd, u16 upDn, u16 agingTrg, u8 max, u8 min, 
 	}
 
 }
+u8 Main_Goto_ExhibiTion()
+{
+	u16 key = 0;
+	if(errEvent) return 0;
+
+	sys_read_vp(EXHIBIT_LONG_BTN_ADDR,(u8*)&key,1);
+	if(key)
+	{
+//		MP3_Play(15, volumeLevel);
+		key= 0;
+		sys_write_vp(EXHIBIT_LONG_BTN_ADDR,(u8*)&key,2);
+		ExhibitBtnCnt++;
+		if(ExhibitBtnCnt > 15)
+		{
+			ExhibitBtnCnt = 0;
+			return 1;
+		}
+	}
+	return 0;
+
+}
+
+//EXHIBITION
 
 void Area_Move(u8 row, u8 hideEn)
 {
@@ -3560,7 +3562,7 @@ void Shot_Sound_Play()
 		if(delay_tickMy-timeStampShot >= 2000)
 		{
 
-			Volume_Change(10, volumeLevel);
+			MP3_Play(10, volumeLevel);
 			timeStampShot = delay_tickMy;
 		}
 	}
@@ -3575,12 +3577,13 @@ void ErrCode_Init()
 	u32 errCnt = 0;
 	u32 errTime = 0, nowTime= 0;
 
-	errCodeBuff[IDX_RF_STATUS_ERR] = ERR_ADDER_1;
+	errCodeBuff[IDX_RF_STATUS_ERR] = ERR_ADDER_3;
 	errCodeBuff[IDX_RF_COMU_ERR] = ERR_ADDER_2;
 	errCodeBuff[IDX_HAND_COMU_ERR] = ERR_ADDER_4;
 	errCodeBuff[IDX_TEMP_OUT] = ERR_ADDER_5;
 	errCodeBuff[IDX_TEMP_LIMIT_UNDER] = ERR_ADDER_6;
-	errCodeBuff[IDX_LEVEL_LOW] = ERR_ADDER_7;
+	errCodeBuff[IDX_LEVEL_LIMIT] = ERR_ADDER_7;
+	errCodeBuff[IDX_FLOW_LIMIT_STOP] = ERR_ADDER_8;
 	errCodeBuff[IDX_FLOW_LIMIT_UNDER] = ERR_ADDER_9;
 	errCodeBuff[IDX_BATTRY_LIMIT_OVER] = ERR_ADDER_10;
 	errCodeBuff[IDX_BATTRY_LIMIT_UNDER] = ERR_ADDER_11;
@@ -3596,27 +3599,26 @@ void ErrCode_Init()
 	errCodeBuff[IDX_CATRIGE_ID_ERR] = ERR_ADDER_24;
 	errCodeBuff[IDX_CATRIGE_ISUE_OVER_ERR] = ERR_ADDER_25;
 	errCodeBuff[IDX_CATRIGE_MANU_OVER_ERR] = ERR_ADDER_26;
-	errCodeBuff[IDX_CHILER_TEMP_OVER] = ERR_ADDER_27;
-	errCodeBuff[IDX_POWER_SPECS] = ERR_ADDER_28;
-	errCodeBuff[IDX_FLOW_LIMIT_STOP] = ERR_ADDER_29;
-	errCodeBuff[IDX_LEVEL_LIMIT] = ERR_ADDER_30;
+	errCodeBuff[IDX_POWER_SPECS] = ERR_ADDER_27;
+	errCodeBuff[IDX_CHILER_TEMP_OVER] = ERR_ADDER_28;
 
 
 
 	errCodeBuff[IDX_TEMP_LOW] = ALRAM_ADDER_1;//A
+	errCodeBuff[IDX_LEVEL_LOW] = ALRAM_ADDER_3;
 	errCodeBuff[IDX_BATTRY_LIMIT_LOW] = ALRAM_ADDER_4;//A
-	errCodeBuff[IDX_GOTO_IDEL] = ALRAM_ADDER_5;
 	errCodeBuff[IDX_CATRIGE_RESHOT_ZERO] = ALRAM_ADDER_6;//A
+	errCodeBuff[IDX_CATRIGE_DETECT] = ALRAM_ADDER_7;//I
+	errCodeBuff[IDX_CATRIGE_UN_DETECT] = ALRAM_ADDER_8;//I
+	errCodeBuff[IDX_FOOT_CONNECT] = ALRAM_ADDER_9;//I
+	errCodeBuff[IDX_FOOT_DISCONNECT] = ALRAM_ADDER_10;//I
 
 	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_1000] = INFO_ADDER_1;//I
 	errCodeBuff[IDX_CATRIGE_RESHOT_LOW_500] = INFO_ADDER_2;//I
 	errCodeBuff[IDX_CATRIGE_NEW_DETECT ]= INFO_ADDER_4;//I
-	errCodeBuff[IDX_CATRIGE_DETECT] = INFO_ADDER_5;//I
-	errCodeBuff[IDX_CATRIGE_UN_DETECT] = INFO_ADDER_6;//I
-	errCodeBuff[IDX_FOOT_CONNECT] = INFO_ADDER_8;//I
-	errCodeBuff[IDX_FOOT_DISCONNECT] = INFO_ADDER_9;//I
-	errCodeBuff[IDX_CATRIGE_VIBE_DISABLE] = INFO_ADDER_11;//I
-	errCodeBuff[IDX_AREA_RESET] = INFO_ADDER_13 ;//I
+	errCodeBuff[IDX_GOTO_IDEL] = INFO_ADDER_7;
+	errCodeBuff[IDX_AREA_RESET] = INFO_ADDER_8 ;//I
+	errCodeBuff[IDX_CATRIGE_VIBE_DISABLE] = INFO_ADDER_9;//I
 
 
 
@@ -3850,7 +3852,7 @@ u8 System_Check_Config()
 					Area_Reset(1);
 					returnValue = LCD_MODE_MAIN;
 					systemStep = STEP0;
-
+					sysChkDone = 1;
 				break;
 
 
@@ -3900,8 +3902,17 @@ u8 Init_Config()
 		switch (btn)
 		{
 			case 1:
-				Page_Change(LCD_MODE_PASSWARD);
-				returnValue = LCD_MODE_PASSWARD;
+				if (sysChkDone)
+				{
+					Page_Change(LCD_MODE_MAIN);
+					TX_Msg(CMD_COOL_ON_OFF, 1);
+					returnValue = LCD_MODE_MAIN;
+				}
+				else
+				{
+					Page_Change(LCD_MODE_PASSWARD);
+					returnValue = LCD_MODE_PASSWARD;
+				}
 			break;
 
 			case 2: //test
@@ -3910,6 +3921,7 @@ u8 Init_Config()
 				Page_Change(LCD_MODE_MAIN);
 				engineerKey = 1;
 				popupYpos = 282;
+				sysChkDone = 1;
 
 				Area_Reset(1);
 				returnValue = LCD_MODE_MAIN;
@@ -3933,7 +3945,7 @@ u8 PassWard_Config()
 	sys_read_vp(PW_NUM_BUTTON_ADDR,(u8*)&btn,1);
 	if(btn)
 	{
-		Volume_Change(15, volumeLevel);
+		MP3_Play(15, volumeLevel);
 		switch (btn)
 		{
 			case KEY_0:
@@ -4087,7 +4099,7 @@ u8 Main_Config()
 				if(engineerKey)
 				{
 					egCnt++;
-					if(egCnt==1)
+					if(egCnt>=5)
 					{
 						egCnt = 0;
 						Page_Change(LCD_MODE_ENGINIEER);
@@ -4136,12 +4148,19 @@ u8 Main_Config()
 				TX_Msg(CMD_RF_AREA_SEL, rfAreaNo);
 			break;
 
+			case BTN_MAIN_EXHIBITION:
+				TX_Msg(CMD_COOL_ON_OFF, 0);
+				Page_Change(LCD_MODE_INIT);
+				returnValue = LCD_MODE_INIT;
+			break;
+
+
 
 
 
 		}
 
-		  if(!mute) Volume_Change(15, volumeLevel);
+		  if((!mute) && (btnMain != BTN_MAIN_ENGINIER)) MP3_Play(15, volumeLevel);
 
 		btnMain= 0;
 		sys_write_vp(MAIN_BUTTON_ADDR,(u8*)&btnMain,1);
@@ -4154,6 +4173,12 @@ u8 Main_Config()
 	Main_LongKey(DURATION_DN_LONG_BTN_ADDR, CMD_PULSE_DURATION, BUTTON_DN, 34, MAX_PULSE_DURATION, MIN_PULSE_DURATION, pulseDuration);
 	Main_LongKey(POST_UP_LONG_BTN_ADDR, CMD_POST_COOLING, BUTTON_UP, 35, MAX_POST_COOLING, MIN_POST_COOLING, postCooling);
 	Main_LongKey(POST_DN_LONG_BTN_ADDR, CMD_POST_COOLING, BUTTON_DN, 36, MAX_POST_COOLING, MIN_POST_COOLING, postCooling);
+	if(Main_Goto_ExhibiTion())
+	{
+		TX_Msg(CMD_COOL_ON_OFF, 0);
+		Page_Change(LCD_MODE_INIT);
+		returnValue = LCD_MODE_INIT;
+	}
 
 	EXP_FreeCool_Motion();
 
@@ -4196,7 +4221,7 @@ u8 Setting_Config()
 				sys_read_vp(0xa1,(u8*)btnVol,1);
 
 				volumeLevel = (u16)btnVol[0];
-				Volume_Change(3, volumeLevel);
+				MP3_Play(3, volumeLevel);
 			break;
 
 			case BTN_SETTING_VIBE_ON:
@@ -4420,11 +4445,11 @@ u8 Cartrige_Set_Config()//
 				&&('A' <= id_buf[4] && id_buf[4] <='C'))
 				{
 					Tx_Cart_ID();
-					Volume_Change(3, volumeLevel);
+					MP3_Play(15, volumeLevel);
 				}
 				else
 				{
-					Volume_Change(15, volumeLevel);
+					MP3_Play(3, volumeLevel);
 				}
 
 
@@ -4494,8 +4519,21 @@ u8 Cartrige_Set_Config()//
 				}
 			break;
 			case KEY_CART14_SET:
-				TX_Msg(CMD_POWER_SPECS, textCartrigeBuff[CART_IDX_POWER_SPECS]);
+				if(textCartrigeBuff[CART_IDX_POWER_SPECS]<8)
+				{
+					TX_Msg(CMD_POWER_SPECS, textCartrigeBuff[CART_IDX_POWER_SPECS]);
+					MP3_Play(15, volumeLevel);
+				}
+				else
+				{
+					MP3_Play(3, volumeLevel);
+				}
 			break;
+
+			case KEY_CART15_SET:
+				TX_Msg(CMD_ADC_CHANGE, textCartrigeBuff[CART_IDX_NTC_NO]);
+			break;
+
 
 			case KEY_CART_ROAD:
 				lcon_Printf(cartPrePointAddr ,ICON_CALIB_EMPTY_POINT);
@@ -4978,7 +5016,7 @@ void Lcd_Init()//
 		chkOkBuff[i] = 0;
 	}
 
-	for(i =1 ;i <26; i++)
+	for(i =1 ;i <28; i++)
 	{
 		textCartrigeBuff[i] = 0;
 	}
@@ -5049,12 +5087,15 @@ void Lcd_Init()//
 	rfAreaNo = 0;
 
 	id_len = 0;
+	sysChkDone = 0;
+	ExhibitBtnCnt = 0;
 	for(i =0 ;i < 18;i++)
 	{
 		id_buf[i] = 0;
 	}
+	ntcNo = 0;
 	ErrCode_Init();
-	Text_Write(CART_VALUE_CART_ID_TEXT_ADDR, "26K-A0001");
+//	Text_Write(CART_VALUE_CART_ID_TEXT_ADDR, "26K-A0001");
 
 #if 1
 	lcdPage = LCD_MODE_INIT;
