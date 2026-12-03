@@ -81,6 +81,7 @@
 #define RF_AREA_ADDR		 		0x2128
 
 #define EXHIBIT_LONG_BTN_ADDR	    0x212A
+#define ENGINEER_LONG_BTN_ADDR	    0x212C
 
 //page1 use num
 
@@ -413,6 +414,11 @@
 #define CART_POINT_25_ADDR      0x2A40
 #define CART_POINT_26_ADDR      0x2A42
 #define CART_POINT_27_ADDR      0x2A44
+#define CART_POINT_28_ADDR      0x2A46
+#define CART_POINT_29_ADDR      0x2A48
+#define CART_POINT_30_ADDR      0x2A4A
+
+
 
 //page14 use num
 
@@ -443,7 +449,10 @@
 #define CART_TEMP8_OFFSET_ADDR      	0x2A7E//24
 #define CART_VALUE_STATUS_ADDR      	0x2A80//25
 #define CART_POWER_SPECS_ADDR      		0x2A82//26
-#define CART_NTC_NO_ADDR      			0x2A84//27
+#define CART_NTC_NO_0_ADDR      		0x2A84//27
+#define CART_NTC_NO_1_ADDR      		0x2A86//28
+#define CART_NTC_NO_2_ADDR      		0x2A88//29
+#define CART_NTC_NO_3_ADDR      		0x2A8A//30
 
 #define CART_REAL_TEMP1_ADDR      		0x2AA0
 #define CART_REAL_TEMP2_ADDR      		0x2AA2
@@ -763,7 +772,10 @@ typedef enum
 	CART_IDX_TEMP_OFFS_8 = 24,
 	CART_IDX_STATUS = 25,
 	CART_IDX_POWER_SPECS = 26,
-	CART_IDX_NTC_NO = 27,
+	CART_IDX_NTC_NO_0 = 27,
+	CART_IDX_NTC_NO_1 = 28,
+	CART_IDX_NTC_NO_2 = 29,
+	CART_IDX_NTC_NO_3 = 30,
 
 
 	INFO_IDX_DUMY = 0,
@@ -907,6 +919,7 @@ typedef enum
 
 	BTN_INFO_DAY_ADDR = 20,
 	BTN_INFO_TIME_ADDR = 21,
+	BTN_INFO_HP_FW_DOWN = 22,
 
 	//CALIBRATION,PASSWARD
 	KEY_1 = 1,
@@ -934,6 +947,22 @@ typedef enum
 	KEY_CAL_CHIL_ON = 24,
 	KEY_CAL_CHIL_OFF = 25,
 	KEY_CAL_AUTOCAL_STOP = 26,
+
+	KEY_CAL_AUTO_DA_0 = 0x1B,
+	KEY_CAL_AUTO_DA_1,
+	KEY_CAL_AUTO_DA_2,
+	KEY_CAL_AUTO_DA_3,
+	KEY_CAL_AUTO_DA_4,
+	KEY_CAL_AUTO_DA_5,
+	KEY_CAL_AUTO_DA_6,
+
+	KEY_CAL_AUTO_FRQ_0 = 0x22,
+	KEY_CAL_AUTO_FRQ_1,
+	KEY_CAL_AUTO_FRQ_2,
+	KEY_CAL_AUTO_FRQ_3,
+	KEY_CAL_AUTO_FRQ_4,
+	KEY_CAL_AUTO_FRQ_5,
+	KEY_CAL_AUTO_FRQ_6,
 
 
 	EN_1 = 1,
@@ -972,13 +1001,18 @@ typedef enum
 	KEY_CART12_SET,
 	KEY_CART13_SET,
 	KEY_CART14_SET,
-	KEY_CART15_SET,
-	KEY_CART_ROAD = 0x1D,
-	KEY_CART_UN_REGI,
-	KEY_CART_MINUS,
-	KEY_CART_SET_REGI,
-	KEY_CART_TEMP_ON,
-	KEY_CART_TEMP_OFF,
+	KEY_CART15_SET  = 0x1C,
+	KEY_CART16_SET  = 0x1D,
+	KEY_CART17_SET  = 0x1E,
+	KEY_CART18_SET  = 0x1F,
+
+
+	KEY_CART_MINUS = 0x25,
+	KEY_CART_SET_REGI = 0x26,
+	KEY_CART_UN_REGI = 0x27,
+	KEY_CART_ROAD = 0x28,
+	KEY_CART_TEMP_ON = 0x29,
+	KEY_CART_TEMP_OFF = 0x2A,
 
 
 	//DEVICE_STATUS
@@ -1052,7 +1086,9 @@ typedef enum
 	CMD_RF_AREA_SEL = 27,
 	CMD_SDCARD_READ = 28,
 
+
 	CMD_TEMP_OFFSET = 29,
+
 	CMD_CALIV_SHOT = 30,
 	CMD_ERR = 31,
 	CMD_ALRAM = 32,
@@ -1119,6 +1155,8 @@ typedef enum
 	CMD_DEBUG_PUMP = 193,
 	CMD_DEBUG_CHILLER = 194,
 	CMD_DEBUG_PELTIER = 195,
+	CMD_AUTOCAL_DA_INDV = 196,
+	CMD_AUTOCAL_FRQ_INDV = 197,
 
 
 	CMD_HP1_ADD = 200,
@@ -1148,6 +1186,7 @@ typedef enum
 	CMD_TEST_FORCE_PAGE_CHANGE = 221,
 	CMD_DEBUG_ERR = 222,
 
+
 	//MAIN
 	CMD_DEBUG_BODY_LED_TEST = 230,
 	CMD_DEBUG_CHLLER_TEST = 231,
@@ -1156,7 +1195,11 @@ typedef enum
 	CMD_DEBUG_COOL_TIMEOUT = 234,
 
 	//HAND
-	CMD_ADC_CHANGE = 240,
+	CMD_HP_FW_DOWN = 236,
+	CMD_NTC_NUM_0 = 237,
+	CMD_NTC_NUM_1 = 238,
+	CMD_NTC_NUM_2 = 239,
+	CMD_NTC_NUM_3 = 240,
 	CMD_DEBUG_HP_RESET = 241,
 	CMD_DEBUG_HP_RF_ALL_SAND = 242,
 	CMD_DEBUG_CART_AGING = 243,
@@ -1785,7 +1828,7 @@ xdata u8 flashBuff[174];
 
 xdata u16 textFrqBuff[8];
 xdata u16 textWattBuff[85];
-xdata int textCartrigeBuff[28];
+xdata int textCartrigeBuff[35];
 //xdata u16 textCartrigeBuff[25];
 xdata u16 textinfoBuff[20];
 xdata u16 cmdBuff[4][2];
@@ -1793,7 +1836,10 @@ xdata u16 cmdBuff[4][2];
 xdata u8 wattIdxMain = 0;
 xdata u16 iconMove;
 
-xdata int ntcNo = 0;
+xdata int ntcNo0 = 0;
+xdata int ntcNo1 = 0;
+xdata int ntcNo2 = 0;
+xdata int ntcNo3 = 0;
 
 
 
@@ -1883,6 +1929,7 @@ xdata u8 id_buf[18];
 xdata u8 id_len;
 xdata u8 sysChkDone;
 xdata u32 ExhibitBtnCnt;
+xdata u32 EngiBtnCnt;
 void Light_Change(u16 light);
 void MP3_Play(u8       id, u16 volume);
 void Event_PopUp(u16 eventData);
@@ -2883,10 +2930,28 @@ void RX_Parssing_Config()
 
 			break;
 
-			case CMD_ADC_CHANGE:
-				ntcNo = value;
-				textCartrigeBuff[CART_IDX_NTC_NO] = value;
-				sys_write_vp(CART_NTC_NO_ADDR,(u8*)&ntcNo ,2);
+			case CMD_NTC_NUM_0:
+				ntcNo0 = value;
+				textCartrigeBuff[CART_IDX_NTC_NO_0] = value;
+				sys_write_vp(CART_NTC_NO_0_ADDR,(u8*)&ntcNo0 ,2);
+			break;
+
+			case CMD_NTC_NUM_1:
+				ntcNo0 = value;
+				textCartrigeBuff[CART_IDX_NTC_NO_1] = value;
+				sys_write_vp(CART_NTC_NO_1_ADDR,(u8*)&ntcNo0 ,2);
+			break;
+
+			case CMD_NTC_NUM_2:
+				ntcNo0 = value;
+				textCartrigeBuff[CART_IDX_NTC_NO_2] = value;
+				sys_write_vp(CART_NTC_NO_2_ADDR,(u8*)&ntcNo0 ,2);
+			break;
+
+			case CMD_NTC_NUM_3:
+				ntcNo0 = value;
+				textCartrigeBuff[CART_IDX_NTC_NO_3] = value;
+				sys_write_vp(CART_NTC_NO_3_ADDR,(u8*)&ntcNo0 ,2);
 			break;
 
 
@@ -3188,7 +3253,7 @@ void Cartrige_Init()
 	int value =0;
 
 	int i;
-	for(i =1 ;i <28; i++)
+	for(i =1 ;i <31; i++)
 	{
 		add = (u16)(CART_VALUE_SATAT_ADDR + (i-1)*0x02);
 		value = textCartrigeBuff[i];
@@ -3346,6 +3411,28 @@ u8 Main_Goto_ExhibiTion()
 		if(ExhibitBtnCnt > 15)
 		{
 			ExhibitBtnCnt = 0;
+			return 1;
+		}
+	}
+	return 0;
+
+}
+
+u8 Main_Goto_Engineer()
+{
+	u16 key = 0;
+	if(errEvent) return 0;
+
+	sys_read_vp(ENGINEER_LONG_BTN_ADDR,(u8*)&key,1);
+	if(key)
+	{
+//		MP3_Play(15, volumeLevel);
+		key= 0;
+		sys_write_vp(ENGINEER_LONG_BTN_ADDR,(u8*)&key,2);
+		EngiBtnCnt++;
+		if(EngiBtnCnt > 15)
+		{
+			EngiBtnCnt = 0;
 			return 1;
 		}
 	}
@@ -3644,7 +3731,15 @@ void System_Circle_Icon(u16 icon)
 {
 	sys_write_vp(SYSTEM_ICON_ADDR, (u8*)&icon,2);
 }
-
+void Cart_Range_ChK(u8 idx, u8 cmd, u8 max)
+{
+	if(textCartrigeBuff[idx] <= max)
+	{
+		TX_Msg(cmd, textCartrigeBuff[idx]);
+		MP3_Play(15, volumeLevel);
+	}
+	else MP3_Play(3, volumeLevel);
+}
 u8 Test_Config(void)
 {
 	u16 btn = 0;
@@ -4180,6 +4275,12 @@ u8 Main_Config()
 		returnValue = LCD_MODE_INIT;
 	}
 
+	if(Main_Goto_Engineer() && engineerKey)
+	{
+		Page_Change(LCD_MODE_ENGINIEER);
+		returnValue = LCD_MODE_ENGINIEER;
+	}
+
 	EXP_FreeCool_Motion();
 
 	//Shot_Sound_Play();
@@ -4368,6 +4469,21 @@ u8 Calibration_Config()//
 				lcon_Printf(CHILLER_BTN, ICON_CHILLER_OFF);
 			break;
 
+			case KEY_CAL_AUTO_DA_0: TX_Msg(CMD_AUTOCAL_DA_INDV, 0); break;
+			case KEY_CAL_AUTO_DA_1: TX_Msg(CMD_AUTOCAL_DA_INDV, 1); break;
+			case KEY_CAL_AUTO_DA_2: TX_Msg(CMD_AUTOCAL_DA_INDV, 2); break;
+			case KEY_CAL_AUTO_DA_3: TX_Msg(CMD_AUTOCAL_DA_INDV, 3); break;
+			case KEY_CAL_AUTO_DA_4: TX_Msg(CMD_AUTOCAL_DA_INDV, 4); break;
+			case KEY_CAL_AUTO_DA_5: TX_Msg(CMD_AUTOCAL_DA_INDV, 5); break;
+			case KEY_CAL_AUTO_DA_6: TX_Msg(CMD_AUTOCAL_DA_INDV, 6); break;
+
+			case KEY_CAL_AUTO_FRQ_0: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 0); break;
+			case KEY_CAL_AUTO_FRQ_1: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 1); break;
+			case KEY_CAL_AUTO_FRQ_2: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 2); break;
+			case KEY_CAL_AUTO_FRQ_3: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 3); break;
+			case KEY_CAL_AUTO_FRQ_4: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 4); break;
+			case KEY_CAL_AUTO_FRQ_5: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 5); break;
+			case KEY_CAL_AUTO_FRQ_6: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 6); break;
 
 
 		}
@@ -4519,21 +4635,21 @@ u8 Cartrige_Set_Config()//
 				}
 			break;
 			case KEY_CART14_SET:
-				if(textCartrigeBuff[CART_IDX_POWER_SPECS]<8)
-				{
-					TX_Msg(CMD_POWER_SPECS, textCartrigeBuff[CART_IDX_POWER_SPECS]);
-					MP3_Play(15, volumeLevel);
-				}
-				else
-				{
-					MP3_Play(3, volumeLevel);
-				}
+				Cart_Range_ChK(CART_IDX_POWER_SPECS, CMD_POWER_SPECS, 2);
 			break;
 
 			case KEY_CART15_SET:
-				TX_Msg(CMD_ADC_CHANGE, textCartrigeBuff[CART_IDX_NTC_NO]);
+				Cart_Range_ChK(CART_IDX_NTC_NO_0, CMD_NTC_NUM_0, 7);
 			break;
-
+			case KEY_CART16_SET:
+				Cart_Range_ChK(CART_IDX_NTC_NO_1, CMD_NTC_NUM_1, 7);
+			break;
+			case KEY_CART17_SET:
+				Cart_Range_ChK(CART_IDX_NTC_NO_2, CMD_NTC_NUM_2, 7);
+			break;
+			case KEY_CART18_SET:
+				Cart_Range_ChK(CART_IDX_NTC_NO_3, CMD_NTC_NUM_3, 7);
+			break;
 
 			case KEY_CART_ROAD:
 				lcon_Printf(cartPrePointAddr ,ICON_CALIB_EMPTY_POINT);
@@ -4698,6 +4814,11 @@ u8 Information_Config()//
 					sys_delay_ms(1000);
 					TX_Msg(CMD_RTC_EN, 1);
 				break;
+
+				case BTN_INFO_HP_FW_DOWN:
+					TX_Msg(CMD_HP_FW_DOWN, 1);
+				break;
+
 			}
 			btn= 0;
 			sys_write_vp(INFOMATION_BUTTON_ADDR,(u8*)&btn,1);
@@ -5016,7 +5137,7 @@ void Lcd_Init()//
 		chkOkBuff[i] = 0;
 	}
 
-	for(i =1 ;i <28; i++)
+	for(i =1 ;i <31; i++)
 	{
 		textCartrigeBuff[i] = 0;
 	}
@@ -5089,11 +5210,15 @@ void Lcd_Init()//
 	id_len = 0;
 	sysChkDone = 0;
 	ExhibitBtnCnt = 0;
+	EngiBtnCnt = 0;
 	for(i =0 ;i < 18;i++)
 	{
 		id_buf[i] = 0;
 	}
-	ntcNo = 0;
+	ntcNo0 = 0;
+	ntcNo1 = 0;
+	ntcNo2 = 0;
+	ntcNo3 = 0;
 	ErrCode_Init();
 //	Text_Write(CART_VALUE_CART_ID_TEXT_ADDR, "26K-A0001");
 
