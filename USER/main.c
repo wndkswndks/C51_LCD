@@ -262,6 +262,14 @@
 #define TRANDU_WATT_EXP6_NUM_ADDR       	0x25B4
 #define TRANDU_WATT_EXP7_NUM_ADDR       	0x25B6
 
+#define TRANDU_WATT_1_FB_NUM_ADDR       	0x25C0
+#define TRANDU_WATT_2_FB_NUM_ADDR       	0x25C2
+#define TRANDU_WATT_3_FB_NUM_ADDR       	0x25C4
+#define TRANDU_WATT_4_FB_NUM_ADDR       	0x25C6
+#define TRANDU_WATT_5_FB_NUM_ADDR       	0x25C8
+#define TRANDU_WATT_6_FB_NUM_ADDR       	0x25CA
+#define TRANDU_WATT_7_FB_NUM_ADDR       	0x25CC
+
 
 //page4 un use
 
@@ -1233,6 +1241,7 @@ typedef enum
 	CMD_PULSE_TRIGER = 88,
 	CMD_INFO_UI_DESING = 89,
 
+	CMD_FEEDBACK_W = 185,
 	CMD_REAL_OUTPUT = 186,
 	CMD_FORCE_STOP = 187,
 	CMD_TARGET_TEMP = 188,
@@ -2808,6 +2817,7 @@ void RX_Parssing_Config()
 	u16 add = 0;
 	u16 cmd = 0;
 	u32 value=0;
+	u32 outValue=0;
 	float agvF = 0;
 	u32 agv = 0;
 	u16 errData = 0;
@@ -3277,8 +3287,17 @@ void RX_Parssing_Config()
 			break;
 
 			case CMD_REAL_OUTPUT:
-				cmd = value/1000;
+				add = REAL_OUTPUT_TD1_02W_ADDR + (value/1000)*2;
+				outValue = value%1000;
+				sys_write_vp(add,(u8*)&outValue ,2);
 			break;
+
+			case CMD_FEEDBACK_W:
+				add = TRANDU_WATT_1_FB_NUM_ADDR + (value/1000)*2;
+				outValue = value%1000;
+				sys_write_vp(add,(u8*)&outValue ,2);
+			break;
+
 
 
 			default:
@@ -5074,7 +5093,7 @@ u8 Engineer_Config()//
 
 }
 
-void Real_Output_Config()
+u8 Real_Output_Config()
 {
 	u8 returnValue = 0;
 	u16 btn =0;
@@ -5088,6 +5107,10 @@ void Real_Output_Config()
 		{
 			Page_Change(LCD_MODE_MAIN);
 			returnValue = LCD_MODE_MAIN;
+		}
+		else if(btn==2)
+		{
+			TX_Msg(CMD_AUTO_CAL_START, 8);
 		}
 
 
