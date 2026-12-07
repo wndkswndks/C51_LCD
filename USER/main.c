@@ -268,8 +268,92 @@
 //==================================================
 //==================================================
 //0x2600
+//page8 use btn
+#define REAL_OUTPUT_BUTTON_ADDR	0x2600
+
+//page8 use icon
+
+//page8 use num
+#define REAL_OUTPUT_TD1_02W_ADDR    0x2610
+#define REAL_OUTPUT_TD1_03W_ADDR    0x2612
+#define REAL_OUTPUT_TD1_04W_ADDR    0x2614
+#define REAL_OUTPUT_TD1_05W_ADDR    0x2616
+#define REAL_OUTPUT_TD1_06W_ADDR    0x2618
+#define REAL_OUTPUT_TD1_07W_ADDR    0x261A
+#define REAL_OUTPUT_TD1_08W_ADDR    0x261C
+#define REAL_OUTPUT_TD1_09W_ADDR    0x261E
+#define REAL_OUTPUT_TD1_10W_ADDR    0x2620
+
+#define REAL_OUTPUT_TD2_02W_ADDR    0x2622
+#define REAL_OUTPUT_TD2_03W_ADDR    0x2624
+#define REAL_OUTPUT_TD2_04W_ADDR    0x2626
+#define REAL_OUTPUT_TD2_05W_ADDR    0x2628
+#define REAL_OUTPUT_TD2_06W_ADDR    0x262A
+#define REAL_OUTPUT_TD2_07W_ADDR    0x262C
+#define REAL_OUTPUT_TD2_08W_ADDR    0x262E
+#define REAL_OUTPUT_TD2_09W_ADDR    0x2630
+#define REAL_OUTPUT_TD2_10W_ADDR    0x2632
+
+#define REAL_OUTPUT_TD3_02W_ADDR    0x2634
+#define REAL_OUTPUT_TD3_03W_ADDR    0x2636
+#define REAL_OUTPUT_TD3_04W_ADDR    0x2638
+#define REAL_OUTPUT_TD3_05W_ADDR    0x263A
+#define REAL_OUTPUT_TD3_06W_ADDR    0x263C
+#define REAL_OUTPUT_TD3_07W_ADDR    0x263E
+#define REAL_OUTPUT_TD3_08W_ADDR    0x2640
+#define REAL_OUTPUT_TD3_09W_ADDR    0x2642
+#define REAL_OUTPUT_TD3_10W_ADDR    0x2644
+
+#define REAL_OUTPUT_TD4_02W_ADDR    0x2646
+#define REAL_OUTPUT_TD4_03W_ADDR    0x2648
+#define REAL_OUTPUT_TD4_04W_ADDR    0x264A
+#define REAL_OUTPUT_TD4_05W_ADDR    0x264C
+#define REAL_OUTPUT_TD4_06W_ADDR    0x264E
+#define REAL_OUTPUT_TD4_07W_ADDR    0x2650
+#define REAL_OUTPUT_TD4_08W_ADDR    0x2652
+#define REAL_OUTPUT_TD4_09W_ADDR    0x2654
+#define REAL_OUTPUT_TD4_10W_ADDR    0x2656
+
+#define REAL_OUTPUT_TD5_02W_ADDR    0x2658
+#define REAL_OUTPUT_TD5_03W_ADDR    0x265A
+#define REAL_OUTPUT_TD5_04W_ADDR    0x265C
+#define REAL_OUTPUT_TD5_05W_ADDR    0x265E
+#define REAL_OUTPUT_TD5_06W_ADDR    0x2660
+#define REAL_OUTPUT_TD5_07W_ADDR    0x2662
+#define REAL_OUTPUT_TD5_08W_ADDR    0x2664
+#define REAL_OUTPUT_TD5_09W_ADDR    0x2666
+#define REAL_OUTPUT_TD5_10W_ADDR    0x2668
+
+#define REAL_OUTPUT_TD6_02W_ADDR    0x266A
+#define REAL_OUTPUT_TD6_03W_ADDR    0x266C
+#define REAL_OUTPUT_TD6_04W_ADDR    0x266E
+#define REAL_OUTPUT_TD6_05W_ADDR    0x2670
+#define REAL_OUTPUT_TD6_06W_ADDR    0x2672
+#define REAL_OUTPUT_TD6_07W_ADDR    0x2674
+#define REAL_OUTPUT_TD6_08W_ADDR    0x2676
+#define REAL_OUTPUT_TD6_09W_ADDR    0x2678
+#define REAL_OUTPUT_TD6_10W_ADDR    0x267A
+
+#define REAL_OUTPUT_TD7_02W_ADDR    0x267C
+#define REAL_OUTPUT_TD7_03W_ADDR    0x267E
+#define REAL_OUTPUT_TD7_04W_ADDR    0x2680
+#define REAL_OUTPUT_TD7_05W_ADDR    0x2682
+#define REAL_OUTPUT_TD7_06W_ADDR    0x2684
+#define REAL_OUTPUT_TD7_07W_ADDR    0x2686
+#define REAL_OUTPUT_TD7_08W_ADDR    0x2688
+#define REAL_OUTPUT_TD7_09W_ADDR    0x268A
+#define REAL_OUTPUT_TD7_10W_ADDR    0x268C
+
+
+
+//page8 un use
+
+//==================================================
+
+//==================================================
+//0x26D0
 //page9 use btn
-#define ENGINEER_BUTTON_ADDR	0x2600
+#define ENGINEER_BUTTON_ADDR	0x26D0
 
 //page9 use icon
 
@@ -963,6 +1047,7 @@ typedef enum
 	KEY_CAL_AUTO_FRQ_4,
 	KEY_CAL_AUTO_FRQ_5,
 	KEY_CAL_AUTO_FRQ_6,
+	KEY_CAL_AUTO_ALL_START = 0x29,
 
 
 	EN_1 = 1,
@@ -1037,6 +1122,7 @@ typedef enum
 	LCD_MODE_SETTING =  2,
 	LCD_MODE_SYS_CHK =	3,
 	LCD_MODE_CALIBRATION =	4,
+	LCD_MODE_REAL_OUTPUT = 8,
 	LCD_MODE_ENGINIEER = 9,
 	LCD_MODE_INFOMATION = 10,
 	LCD_MODE_PASSWARD =   11,
@@ -1147,7 +1233,7 @@ typedef enum
 	CMD_PULSE_TRIGER = 88,
 	CMD_INFO_UI_DESING = 89,
 
-
+	CMD_REAL_OUTPUT = 186,
 	CMD_FORCE_STOP = 187,
 	CMD_TARGET_TEMP = 188,
 
@@ -1558,6 +1644,10 @@ typedef enum
 	ICON_MSG_DUMY_4 = 140,
 	ICON_MSG_CATRIGE_RESHOT_10PER = 141,
 	ICON_MSG_LEVEL_LIMIT = 142,
+	ICON_MSG_SKIN_CONTECT_NOT = 143,
+	ICON_MSG_SKIN_CONTECT_LOST = 144,
+	ICON_MSG_CHILER_OC = 145,
+	ICON_MSG_PELTIER_OC = 146,
 
 	ICON_CODE_BLK = 162,
 	ICON_ERROR_CODE_1 = 163,
@@ -1639,7 +1729,11 @@ typedef enum
     IDX_POWER_SPECS = 17,
     IDX_FLOW_LIMIT_STOP = 18,
     IDX_LEVEL_LIMIT = 19,
-    IDX_MAIN_EVENT_END = 20,//~~~
+	IDX_SKIN_CONTECT_NOT = 20,
+	IDX_SKIN_CONTECT_LOST = 21,
+	IDX_CHILER_OC = 22,
+	IDX_PELTIER_OC = 23,
+    IDX_MAIN_EVENT_END = 23, //~~~~~
 
     //------------------------------
 	IDX_HP_EVENT_START = 25,
@@ -1662,6 +1756,7 @@ typedef enum
 	IDX_CATRIGE_UN_DETECT = 41,
 	IDX_CATRIGE_VIBE_DISABLE = 42,
 	IDX_HP_EVENT_END = 43, //~~~~~
+
 
     //------------------------------
     IDX_RF_EVENT_START = 46,
@@ -1703,6 +1798,9 @@ typedef enum
     ERR_ADDER_28 = 28,
     ERR_ADDER_29 = 29,
     ERR_ADDER_30 = 30,
+	ERR_ADDER_31 = 31,
+	ERR_ADDER_32 = 32,
+	ERR_ADDER_33 = 33,
 
     ALRAM_ADDER_1 = 101,
     ALRAM_ADDER_2 = 102,
@@ -2276,10 +2374,13 @@ void Evnt_Msg_Up(u8 num)
 		case IDX_FOOT_DISCONNECT: 		msgIcon =	ICON_MSG_FOOT_SW_DISCONNCET;	  break;//135
 		case IDX_CHILER_TEMP_OVER:		msgIcon =	ICON_MSG_CHILER_TEMP_OVER;		  break;//137
 		case IDX_AREA_RESET:			msgIcon =	ICON_MSG_RESET_Q;		  		  break;//137
-		case IDX_GOTO_IDEL:				msgIcon =	ICON_MSG_GOTO_IDEL;		  	  break;//137
+		case IDX_GOTO_IDEL:				msgIcon =	ICON_MSG_GOTO_IDEL;		  	  	  break;//137
 		case IDX_POWER_SPECS:			msgIcon =	ICON_MSG_POWER_SPECS;			  break;//137
 		case IDX_LEVEL_LIMIT:			msgIcon =	ICON_MSG_LEVEL_LIMIT;			  break;//137
-
+		case IDX_SKIN_CONTECT_NOT:		msgIcon =	ICON_MSG_SKIN_CONTECT_NOT;		  break;//137
+		case IDX_SKIN_CONTECT_LOST:		msgIcon =	ICON_MSG_SKIN_CONTECT_LOST;		  break;//137
+		case IDX_CHILER_OC:				msgIcon =	ICON_MSG_CHILER_OC;		  		  break;//137
+		case IDX_PELTIER_OC:			msgIcon =	ICON_MSG_PELTIER_OC;		  	  break;//137
 	}
 
 	sys_write_vp(EVNT_MSG_ADDR,(u8*)&msgIcon ,1);
@@ -3175,6 +3276,11 @@ void RX_Parssing_Config()
 				}
 			break;
 
+			case CMD_REAL_OUTPUT:
+				cmd = value/1000;
+			break;
+
+
 			default:
 				if(CMD_TRANDU1_FRQ <= cmd && cmd <=CMD_TRANDU7_FRQ)
 				{
@@ -3688,6 +3794,10 @@ void ErrCode_Init()
 	errCodeBuff[IDX_CATRIGE_MANU_OVER_ERR] = ERR_ADDER_26;
 	errCodeBuff[IDX_POWER_SPECS] = ERR_ADDER_27;
 	errCodeBuff[IDX_CHILER_TEMP_OVER] = ERR_ADDER_28;
+	errCodeBuff[IDX_SKIN_CONTECT_NOT] = ERR_ADDER_29;
+	errCodeBuff[IDX_SKIN_CONTECT_LOST] = ERR_ADDER_30;
+	errCodeBuff[IDX_CHILER_OC] = ERR_ADDER_31;
+	errCodeBuff[IDX_PELTIER_OC] = ERR_ADDER_32;
 
 
 
@@ -4405,13 +4515,7 @@ u8 Calibration_Config()//
 				Watt_Save();
 			break;
 
-			case KEY_CAL_AUTOCAL:
-				TX_Msg(CMD_AUTO_CAL_START, 1);
-			break;
 
-			case KEY_CAL_AUTOCAL_STOP:
-				TX_Msg(CMD_AUTO_CAL_START, 0);
-			break;
 
 
 			case KEY_CAL_BACK_MAIN:
@@ -4484,6 +4588,19 @@ u8 Calibration_Config()//
 			case KEY_CAL_AUTO_FRQ_4: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 4); break;
 			case KEY_CAL_AUTO_FRQ_5: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 5); break;
 			case KEY_CAL_AUTO_FRQ_6: TX_Msg(CMD_AUTOCAL_FRQ_INDV, 6); break;
+
+			case KEY_CAL_AUTO_ALL_START:
+				TX_Msg(CMD_AUTO_CAL_START, 4);
+			break;
+
+			case KEY_CAL_AUTOCAL:
+				TX_Msg(CMD_AUTO_CAL_START, 1);
+			break;
+
+			case KEY_CAL_AUTOCAL_STOP:
+				TX_Msg(CMD_AUTO_CAL_START, 0);
+			break;
+
 
 
 		}
@@ -4957,7 +5074,30 @@ u8 Engineer_Config()//
 
 }
 
+void Real_Output_Config()
+{
+	u8 returnValue = 0;
+	u16 btn =0;
 
+	returnValue = LCD_MODE_REAL_OUTPUT;
+
+	sys_read_vp(REAL_OUTPUT_BUTTON_ADDR,(u8*)&btn,1);
+	if(btn)
+	{
+		if(btn==1)
+		{
+			Page_Change(LCD_MODE_MAIN);
+			returnValue = LCD_MODE_MAIN;
+		}
+
+
+		btn= 0;
+		sys_write_vp(REAL_OUTPUT_BUTTON_ADDR,(u8*)&btn,1);
+	}
+
+	return returnValue;
+
+}
 void Debug_PrintConfig()
 {
 #if 0
@@ -5029,6 +5169,9 @@ void Mode_Config()//
 			lcdPage = Error_Event_Config();
 		break;
 
+		case LCD_MODE_REAL_OUTPUT:
+			lcdPage = Real_Output_Config();
+		break;
 
 		case LCD_MODE_OVERLAY:
 //			lcdPage = Overay_Config();
@@ -5053,7 +5196,6 @@ void Lcd_Init()//
 	int i = 0;
 	int j = 0;
 	const u16 iconStandby = ICON_STANDBY_BOX;//ICON_MAIN_STANDBY;
-	u32 defultWatt =0;
 	u32 FwVer1, FwVer2, FwVer3;
 	u32 uiDsVer1, uiDsVer2, uiDsVer3;
 	System_Circle_Icon(ICON_SYS_CHK_PER_0);
@@ -5171,8 +5313,10 @@ void Lcd_Init()//
 
 
 /////////////////////
-
-
+	for(i =1 ;i <= 7;i++)
+	{
+		textWattBuff[11*i] = 300;
+	}
 	engineerKey = 0;
 
 	agingFlag = 0;
