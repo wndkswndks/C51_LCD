@@ -211,6 +211,7 @@
 #define TRANDU_WATT_POINT_END_ADDR 	0x2476
 #define PELTIER_BTN 				0x2478
 #define CHILLER_BTN 				0x247A
+#define EEP_SAVE_POINT_ADDR 		0x247C
 
 
 
@@ -1012,6 +1013,8 @@ typedef enum
 	BTN_INFO_DAY_ADDR = 20,
 	BTN_INFO_TIME_ADDR = 21,
 	BTN_INFO_HP_FW_DOWN = 22,
+	BTN_INFO_VELUE_ON = 23,
+	BTN_INFO_VELUE_OFF = 24,
 
 	//CALIBRATION,PASSWARD
 	KEY_1 = 1,
@@ -1056,6 +1059,8 @@ typedef enum
 	KEY_CAL_AUTO_FRQ_5,
 	KEY_CAL_AUTO_FRQ_6,
 	KEY_CAL_AUTO_ALL_START = 0x29,
+	KEY_RELA_OUTPUT = 0x2A,
+	KEY_EEP_SAVE = 0x2B,
 
 
 	EN_1 = 1,
@@ -1245,6 +1250,7 @@ typedef enum
 	CMD_REAL_OUTPUT = 186,
 	CMD_FORCE_STOP = 187,
 	CMD_TARGET_TEMP = 188,
+	CMD_EEPSAVE = 189,
 
 	CMD_AUTO_CAL_START = 192,
 	CMD_DEBUG_PUMP = 193,
@@ -1657,6 +1663,7 @@ typedef enum
 	ICON_MSG_SKIN_CONTECT_LOST = 144,
 	ICON_MSG_CHILER_OC = 145,
 	ICON_MSG_PELTIER_OC = 146,
+	ICON_MSG_PELTIER_LC = 147,
 
 	ICON_CODE_BLK = 162,
 	ICON_ERROR_CODE_1 = 163,
@@ -1742,7 +1749,9 @@ typedef enum
 	IDX_SKIN_CONTECT_LOST = 21,
 	IDX_CHILER_OC = 22,
 	IDX_PELTIER_OC = 23,
-    IDX_MAIN_EVENT_END = 23, //~~~~~
+	IDX_PELTIER_LC = 24,
+    IDX_MAIN_EVENT_END = 24, //~~~~~
+
 
     //------------------------------
 	IDX_HP_EVENT_START = 25,
@@ -2037,6 +2046,8 @@ xdata u8 id_len;
 xdata u8 sysChkDone;
 xdata u32 ExhibitBtnCnt;
 xdata u32 EngiBtnCnt;
+xdata u8 initTouchCnt;
+
 void Light_Change(u16 light);
 void MP3_Play(u8       id, u16 volume);
 void Event_PopUp(u16 eventData);
@@ -2390,6 +2401,7 @@ void Evnt_Msg_Up(u8 num)
 		case IDX_SKIN_CONTECT_LOST:		msgIcon =	ICON_MSG_SKIN_CONTECT_LOST;		  break;//137
 		case IDX_CHILER_OC:				msgIcon =	ICON_MSG_CHILER_OC;		  		  break;//137
 		case IDX_PELTIER_OC:			msgIcon =	ICON_MSG_PELTIER_OC;		  	  break;//137
+		case IDX_PELTIER_LC:			msgIcon =	ICON_MSG_PELTIER_LC;		  	  break;//137
 	}
 
 	sys_write_vp(EVNT_MSG_ADDR,(u8*)&msgIcon ,1);
@@ -3281,6 +3293,7 @@ void RX_Parssing_Config()
 			case CMD_COOL_ON_OFF:
 				if (value==0)
 				{
+					Event_PopDown_Ok(POPDOWN_OK);
 					lcdPage = LCD_MODE_INIT;
 					Page_Change(LCD_MODE_INIT);
 				}
@@ -3298,6 +3311,10 @@ void RX_Parssing_Config()
 				sys_write_vp(add,(u8*)&outValue ,2);
 			break;
 
+			case CMD_EEPSAVE:
+				if (value==1) lcon_Printf(EEP_SAVE_POINT_ADDR ,ICON_CALIB_POINT);
+				else lcon_Printf(EEP_SAVE_POINT_ADDR ,ICON_CALIB_EMPTY_POINT);
+			break;
 
 
 			default:
@@ -3817,6 +3834,7 @@ void ErrCode_Init()
 	errCodeBuff[IDX_SKIN_CONTECT_LOST] = ERR_ADDER_30;
 	errCodeBuff[IDX_CHILER_OC] = ERR_ADDER_31;
 	errCodeBuff[IDX_PELTIER_OC] = ERR_ADDER_32;
+	errCodeBuff[IDX_PELTIER_LC] = ERR_ADDER_33;
 
 
 
@@ -4136,19 +4154,26 @@ u8 Init_Config()
 				{
 					Page_Change(LCD_MODE_PASSWARD);
 					returnValue = LCD_MODE_PASSWARD;
+
 				}
 			break;
 
 			case 2: //test
-				TX_Msg(CMD_TEST_FORCE_PAGE_CHANGE, LCD_MODE_MAIN);
-				TX_Msg(CMD_SYS_CHK, 1);
-				Page_Change(LCD_MODE_MAIN);
-				engineerKey = 1;
-				popupYpos = 282;
-				sysChkDone = 1;
+				initTouchCnt++;
+				if(initTouchCnt >= 3)
+				{
+					initTouchCnt = 0;
+					TX_Msg(CMD_TEST_FORCE_PAGE_CHANGE, LCD_MODE_MAIN);
+					TX_Msg(CMD_SYS_CHK, 1);
+					Page_Change(LCD_MODE_MAIN);
+					TX_Msg(CMD_GET_ALL_CART, 0);
+					engineerKey = 1;
+					popupYpos = 282;
+					sysChkDone = 1;
 
-				Area_Reset(1);
-				returnValue = LCD_MODE_MAIN;
+					Area_Reset(1);
+					returnValue = LCD_MODE_MAIN;
+				}
 
 			break;
 		}
@@ -4211,9 +4236,9 @@ u8 PassWard_Config()
 
 		if(pwCnt == ICON_PASSWARD_4)
 		{
-			if(textCpy == 4444||textCpy == 1111)
+			if(textCpy == 1234||textCpy == 7080)
 			{
-				if(textCpy == 1111) engineerKey = 1;
+				if(textCpy == 7080) engineerKey = 1;
 
 				sys_delay_ms(300);
 				pwCnt = ICON_PASSWARD_0;
@@ -4323,7 +4348,7 @@ u8 Main_Config()
 				if(engineerKey)
 				{
 					egCnt++;
-					if(egCnt>=5)
+					if(egCnt>=3)
 					{
 						egCnt = 0;
 						Page_Change(LCD_MODE_ENGINIEER);
@@ -4374,6 +4399,7 @@ u8 Main_Config()
 
 			case BTN_MAIN_EXHIBITION:
 				TX_Msg(CMD_COOL_ON_OFF, 0);
+				Event_PopDown_Ok(POPDOWN_OK);
 				Page_Change(LCD_MODE_INIT);
 				returnValue = LCD_MODE_INIT;
 			break;
@@ -4384,7 +4410,11 @@ u8 Main_Config()
 
 		}
 
-		  if((!mute) && (btnMain != BTN_MAIN_ENGINIER)) MP3_Play(15, volumeLevel);
+		  if((!mute)
+		  && (btnMain != BTN_MAIN_ENGINIER)
+		  && (btnMain != BTN_MAIN_ERR_DEBUG_NOT_IGNOR)
+		  && (btnMain != BTN_MAIN_ERR_DEBUG_IGNOR)
+		  ) MP3_Play(15, volumeLevel);
 
 		btnMain= 0;
 		sys_write_vp(MAIN_BUTTON_ADDR,(u8*)&btnMain,1);
@@ -4400,6 +4430,7 @@ u8 Main_Config()
 	if(Main_Goto_ExhibiTion())
 	{
 		TX_Msg(CMD_COOL_ON_OFF, 0);
+		Event_PopDown_Ok(POPDOWN_OK);
 		Page_Change(LCD_MODE_INIT);
 		returnValue = LCD_MODE_INIT;
 	}
@@ -4618,6 +4649,15 @@ u8 Calibration_Config()//
 
 			case KEY_CAL_AUTOCAL_STOP:
 				TX_Msg(CMD_AUTO_CAL_START, 0);
+			break;
+
+			case KEY_RELA_OUTPUT:
+				Page_Change(LCD_MODE_REAL_OUTPUT);
+				returnValue = LCD_MODE_REAL_OUTPUT;
+			break;
+
+			case KEY_EEP_SAVE:
+				TX_Msg(CMD_EEPSAVE, 0);
 			break;
 
 
@@ -4955,6 +4995,14 @@ u8 Information_Config()//
 					TX_Msg(CMD_HP_FW_DOWN, 1);
 				break;
 
+				case BTN_INFO_VELUE_ON:
+					TX_Msg(CMD_DEBUG_NO_VIEW, 1);
+				break;
+
+				case BTN_INFO_VELUE_OFF:
+					TX_Msg(CMD_DEBUG_NO_VIEW, 0);
+				break;
+
 			}
 			btn= 0;
 			sys_write_vp(INFOMATION_BUTTON_ADDR,(u8*)&btn,1);
@@ -5105,12 +5153,16 @@ u8 Real_Output_Config()
 	{
 		if(btn==1)
 		{
-			Page_Change(LCD_MODE_MAIN);
-			returnValue = LCD_MODE_MAIN;
+			Page_Change(LCD_MODE_CALIBRATION);
+			returnValue = LCD_MODE_CALIBRATION;
 		}
 		else if(btn==2)
 		{
 			TX_Msg(CMD_AUTO_CAL_START, 8);
+		}
+		else if(btn==3)
+		{
+			TX_Msg(CMD_AUTO_CAL_START, 0);
 		}
 
 
@@ -5386,6 +5438,7 @@ void Lcd_Init()//
 	ntcNo1 = 0;
 	ntcNo2 = 0;
 	ntcNo3 = 0;
+	initTouchCnt = 0;
 	ErrCode_Init();
 //	Text_Write(CART_VALUE_CART_ID_TEXT_ADDR, "26K-A0001");
 
