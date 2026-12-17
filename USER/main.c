@@ -2211,7 +2211,7 @@ void Light_Change(u16 light)
  	sys_write_vp(0x0082,buf,2);
 }
 
-void MP3_Play(u8       id, u16 volume)
+void MP3_Play_Start(u8 id, u16 volume)
 {
 	u8 buf[4];
 
@@ -2221,6 +2221,30 @@ void MP3_Play(u8       id, u16 volume)
 	buf[3] = 0x02;
  	sys_write_vp(0x00a0,buf,2);
 }
+
+u8 Is_Playing(void)
+{
+	u8 buf[4];
+	sys_read_vp(0x00A0, buf, 2);
+	/* 버전에 따라 상태 위치가 다를 수 있음. 보통 하위 바이트 */
+	return (buf[1] == 0x02) || (buf[3] == 0x02);
+}
+
+void MP3_Play(u8 id, u16 volume)
+{
+	u8 retry = 0;
+
+	MP3_Play_Start(id, volume);
+	sys_delay_ms(100);          /* 재생 시작 대기 */
+
+	while (!Is_Playing() && retry < 3)
+	{
+		MP3_Play_Start(id, volume);      /* 다시 시도 */
+		sys_delay_ms(100);
+		retry++;
+	}
+}
+
 
 void Volume_Off(u8   id, u16 volume)
 {
