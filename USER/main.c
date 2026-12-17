@@ -116,6 +116,7 @@
 #define AREA3_ICON_ADDR				0x2180
 #define AREA4_ICON_ADDR				0x2182
 #define AREA5_ICON_ADDR				0x2184
+#define TOTAL_JOULE_NUM_TD_ADDR		0x2186
 
 
 
@@ -2025,6 +2026,7 @@ xdata u8 agingLongFlag;
 xdata u8 newAreaCnt;
 xdata u32 shotSum;
 xdata u32 totaljouleSum;
+xdata u32 totaljouleTdSum;
 
 
 xdata u8 cmdRxRingCnt;
@@ -3158,6 +3160,13 @@ void RX_Parssing_Config()
 					expFlag = 1;
 					totaljouleSum += energy;
 					sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
+
+					if(rfAreaNo == IDX_RF_AREA_ALL) totaljouleTdSum += (energy*7);
+					else totaljouleTdSum += (energy*3);
+
+					sys_write_vp(TOTAL_JOULE_NUM_TD_ADDR,(u8*)&totaljouleTdSum ,2);
+
+
 					shotSum++;
 					sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
 					MP3_Play(10, volumeLevel);
@@ -3652,8 +3661,10 @@ void Area_Reset(u8 rst)
 	if(rst)
 	{
 		totaljouleSum = 0;
+		totaljouleTdSum = 0;
 		shotSum = 0;
-		sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
+		sys_write_vp(TOTAL_JOULE_NUM_ADDR, (u8*)&totaljouleSum ,2);
+		sys_write_vp(TOTAL_JOULE_NUM_TD_ADDR, (u8*)&totaljouleTdSum ,2);
 		sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
 	}
 
@@ -5435,6 +5446,7 @@ void Lcd_Init()//
 	cmdPassingRingCnt = 0;
 	shotSum = 0;
 	totaljouleSum = 0;
+	totaljouleTdSum = 0;
 
 	yPointBuff[0] = POS_1_Y;
 	yPointBuff[1] = POS_2_Y;
