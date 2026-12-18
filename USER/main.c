@@ -89,7 +89,7 @@
 #define PULSE_DURATION_NUM_ADDR 	0x2152
 #define POST_COOLING_NUM_ADDR 		0x2154
 #define INTERVAL_NUM_ADDR 			0x2156
-#define TOTAL_JOULE_NUM_ADDR 		0x2158//
+#define TOTAL_JOULE_NUM_TD_ADDR		0x2158
 #define REMIND_SHOT_NUM_ADDR 		0x215A//
 #define CURRENT_SHOT_NUM_ADDR 		0x215C//
 
@@ -116,8 +116,14 @@
 #define AREA3_ICON_ADDR				0x2180
 #define AREA4_ICON_ADDR				0x2182
 #define AREA5_ICON_ADDR				0x2184
-#define TOTAL_JOULE_NUM_TD_ADDR		0x2186
 
+#define PRE_COOLING_NUM_ADDR		0x2186
+
+#define TOTAL_ENERGY1_TD_NUM_ADDR		0x2188
+#define TOTAL_ENERGY2_TD_NUM_ADDR		0x218A
+#define TOTAL_ENERGY3_TD_NUM_ADDR		0x218C
+#define TOTAL_ENERGY4_TD_NUM_ADDR		0x218E
+#define TOTAL_ENERGY5_TD_NUM_ADDR		0x2190
 
 
 //page1 SP use
@@ -144,6 +150,7 @@
 #define XY_SP_AGV_ENERGY3_ADD  		0x5180
 #define XY_SP_AGV_ENERGY4_ADD  		0x51A0
 #define XY_SP_AGV_ENERGY5_ADD  		0x51C0
+
 #define XY_SP_POPUP_BOX 			0x5260
 #define XY_SP_POPUP_ICON 			0x5280
 #define XY_SP_POPUP_MSG 			0x52A0
@@ -151,6 +158,11 @@
 #define XY_SP_POPUP_R_CANCEL 		0x52E0
 #define XY_SP_POPUP_L_OK 			0x5300
 
+#define XY_SP_TOTAL_ENERGY1_TD_ADD  	0x5320
+#define XY_SP_TOTAL_ENERGY2_TD_ADD  	0x5340
+#define XY_SP_TOTAL_ENERGY3_TD_ADD  	0x5360
+#define XY_SP_TOTAL_ENERGY4_TD_ADD  	0x5380
+#define XY_SP_TOTAL_ENERGY5_TD_ADD  	0x53A0
 
 //page1 un use
 
@@ -767,7 +779,8 @@
 typedef enum
 {
 	CURRENT_SHOT_POS_X	= 641,
-	TOTAL_ENERGY_POS_X	= 	967,
+	TOTAL_ENERGY_POS_X	= 967,
+	TOTAL_ENERGY_TD_POS_X	= 1102,
 	AGV_ENERGY_POS_X =   1300,
 
 //	POPUP_POS_X	= 230,
@@ -979,8 +992,8 @@ typedef enum
 	BTN_MAIN_ERR_DEBUG_NOT_IGNOR = 21,
 	BTN_MAIN_RF_AREA = 22,
 	BTN_MAIN_EXHIBITION = 23,
-	BTN_MAIN_AUTO_UP = 24,
-	BTN_MAIN_AUTO_DN = 25,
+	BTN_MAIN_PRE_COOLING_UP = 24,
+	BTN_MAIN_PRE_COOLING_DN = 25,
 
 
 
@@ -1161,7 +1174,7 @@ typedef enum
 	CMD_ENERGY	=	1,
 	CMD_PULSE_DURATION = 2,
 	CMD_POST_COOLING = 3,
-	CMD_INTERVAL = 4,
+	CMD_INTERVAL_AUTO = 4,
 	CMD_CURRENT_SHOT = 5,
 	CMD_TOTAL_JOULE = 6,
 	CMD_REMIND_SHOT = 7,
@@ -1173,6 +1186,8 @@ typedef enum
 	CMD_FOOT_INSERT = 12,
 	CMD_POWER_SPECS = 13,
 	CMD_CONTECT_CHK = 14,
+	CMD_PRE_COOLING = 15,
+	CMD_TOTAL_JOULE_TD = 16,
 
 	CMD_WATT_CH0	= 17,
 	CMD_WATT_CH1,
@@ -2027,7 +2042,6 @@ xdata u8 agingLongFlag;
 
 xdata u8 newAreaCnt;
 xdata u32 shotSum;
-xdata u32 totaljouleSum;
 xdata u32 totaljouleTdSum;
 
 
@@ -2179,7 +2193,7 @@ void Page_Change(u16 PageID)
 	buf[3] = (u8)PageID;
  	sys_write_vp(0x0084,buf,2);
 }
-void XY_Change(u16 spAddr, u16 Xpoint, u16 Ypoint)
+void XY_Change_org(u16 spAddr, u16 Xpoint, u16 Ypoint)
 {
 	u8 buf[4];
 
@@ -2191,6 +2205,30 @@ void XY_Change(u16 spAddr, u16 Xpoint, u16 Ypoint)
  	sys_delay_ms(5);
 }
 
+void XY_Change(u16 spAddr, u16 Xpoint, u16 Ypoint)
+{
+	u8 buf[4];
+	u8 r[4];
+	u8 retry = 0;
+
+	buf[0] = (Xpoint >> 8) & 0xff;
+	buf[1] = Xpoint & 0xff;
+	buf[2] = (Ypoint >> 8) & 0xff;
+	buf[3] = Ypoint & 0xff;
+
+	do
+	{
+		sys_write_vp(spAddr + 1, buf, 2);
+		sys_delay_ms(10);
+		sys_read_vp(spAddr + 1, r, 2);
+
+		if (r[0] == buf[0] && r[1] == buf[1] &&
+		    r[2] == buf[2] && r[3] == buf[3])
+			return;
+
+		retry++;
+	} while (retry < 3);
+}
 
 void XY_test()
 {
@@ -2239,14 +2277,16 @@ void MP3_Play(u8 id, u16 volume)
 	u8 retry = 0;
 
 	MP3_Play_Start(id, volume);
+#if 0
 	sys_delay_ms(100);          /* 재생 시작 대기 */
-
 	while (!Is_Playing() && retry < 3)
 	{
 		MP3_Play_Start(id, volume);      /* 다시 시도 */
 		sys_delay_ms(100);
 		retry++;
 	}
+
+#endif
 }
 
 
@@ -2663,6 +2703,7 @@ void Event_PopDown_Ok(u8 status)
 			{
 				TX_Msg(CMD_CURRENT_SHOT, 0);
 				TX_Msg(CMD_TOTAL_JOULE, 0);
+				TX_Msg(CMD_TOTAL_JOULE_TD, 0);
 				Area_Reset(1);
 			}
 		}
@@ -3024,7 +3065,11 @@ void RX_Parssing_Config()
 				sys_write_vp(POST_COOLING_NUM_ADDR,(u8*)&postCooling ,2);
 			break;
 
-			case CMD_INTERVAL:
+			case CMD_PRE_COOLING:
+				sys_write_vp(PRE_COOLING_NUM_ADDR,(u8*)&value ,2);
+			break;
+
+			case CMD_INTERVAL_AUTO:
 				interval = value;
 				sys_write_vp(INTERVAL_NUM_ADDR,(u8*)&interval ,2);
 			break;
@@ -3052,10 +3097,12 @@ void RX_Parssing_Config()
 				totalJoule = value;
 				add = TOTAL_ENERGY1_NUM_ADDR + (newAreaCnt*2);
 				sys_write_vp(add,(u8*)&totalJoule ,2);
-
-
 			break;
 
+			case CMD_TOTAL_JOULE_TD:
+				add = TOTAL_ENERGY1_TD_NUM_ADDR + (newAreaCnt*2);
+				sys_write_vp(add,(u8*)&value ,2);
+			break;
 
 			case CMD_REMIND_SHOT:
 				remindShot = value;
@@ -3160,12 +3207,9 @@ void RX_Parssing_Config()
 				if(value == LCD_EXP_START)
 				{
 					expFlag = 1;
-					totaljouleSum += energy;
-					sys_write_vp(TOTAL_JOULE_NUM_ADDR,(u8*)&totaljouleSum ,2);
 
 					if(rfAreaNo == IDX_RF_AREA_ALL) totaljouleTdSum += (energy*7);
 					else totaljouleTdSum += (energy*3);
-
 					sys_write_vp(TOTAL_JOULE_NUM_TD_ADDR,(u8*)&totaljouleTdSum ,2);
 
 
@@ -3618,16 +3662,62 @@ u8 Main_Goto_Engineer()
 }
 
 //EXHIBITION
+u8 Area_SP_Ok(u16 sp, u16 vp)
+{
+	xdata u16 d[2];
+	sys_read_vp(sp, (u8*)d, 1);
+	if ((d[0] >> 8) == 0xFF) return 0;
+	if (d[0] != vp) return 0;
+	return 1;
+}
+
+void Repair_DataVar_SP(u16 sp, u16 vp)
+{
+	xdata u16 d[8];
+	sys_read_vp(sp, (u8*)d, 7);
+	d[0] = vp;
+	sys_write_vp(sp, (u8*)d, 7);
+}
+
+void Area_SP_Check_Repair(u8 row)
+{
+	u16 sp, vp;
+
+	/* Current Shot */
+	sp = XY_SP_CURRENT_SHOT1_ADD + (row * 0x20);
+	vp = CURRENT_SHOT1_NUM_ADDR + (row * 2);
+	if (!Area_SP_Ok(sp, vp))
+		Repair_DataVar_SP(sp, vp);
+
+	/* Total Energy */
+	sp = XY_SP_TOTAL_ENERGY1_ADD + (row * 0x20);
+	vp = TOTAL_ENERGY1_NUM_ADDR + (row * 2);
+	if (!Area_SP_Ok(sp, vp))
+		Repair_DataVar_SP(sp, vp);
+
+	/* Total Energy TD */
+	sp = XY_SP_TOTAL_ENERGY1_TD_ADD + (row * 0x20);
+	vp = TOTAL_ENERGY1_TD_NUM_ADDR + (row * 2);
+	if (!Area_SP_Ok(sp, vp))
+		Repair_DataVar_SP(sp, vp);
+
+	/* Average Energy */
+	sp = XY_SP_AGV_ENERGY1_ADD + (row * 0x20);
+	vp = AVG_ENERGY1_NUM_ADDR + (row * 2);
+	if (!Area_SP_Ok(sp, vp))
+		Repair_DataVar_SP(sp, vp);
+}
 
 void Area_Move(u8 row, u8 hideEn)
 {
 	u16 areaAddr;
 	u16 areaIcon;
-	Popup_SP_Check_Repair();
+	Area_SP_Check_Repair(row);
 	if (hideEn)
 	{
 		XY_Change(XY_SP_CURRENT_SHOT1_ADD +(row*0x20) , HIDE_NUM_X, yPointBuff[row]);
 		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , HIDE_NUM_X + 20, yPointBuff[row]);
+		XY_Change(XY_SP_TOTAL_ENERGY1_TD_ADD +(row*0x20) , HIDE_NUM_X + 20, yPointBuff[row]);
 		XY_Change(XY_SP_AGV_ENERGY1_ADD +(row*0x20) , HIDE_NUM_X + 40, yPointBuff[row]);
 
 		areaAddr = (u16)(AREA1_ICON_ADDR + row*0x02);
@@ -3639,6 +3729,7 @@ void Area_Move(u8 row, u8 hideEn)
 	{
 		XY_Change(XY_SP_CURRENT_SHOT1_ADD +(row*0x20) , CURRENT_SHOT_POS_X, yPointBuff[row]);
 		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , TOTAL_ENERGY_POS_X, yPointBuff[row]);
+		XY_Change(XY_SP_TOTAL_ENERGY1_TD_ADD +(row*0x20) , TOTAL_ENERGY_TD_POS_X, yPointBuff[row]);
 		XY_Change(XY_SP_AGV_ENERGY1_ADD +(row*0x20) , AGV_ENERGY_POS_X, yPointBuff[row]);
 
 		areaAddr = (u16)(AREA1_ICON_ADDR + row*0x02);
@@ -3662,10 +3753,8 @@ void Area_Reset(u8 rst)
 
 	if(rst)
 	{
-		totaljouleSum = 0;
 		totaljouleTdSum = 0;
 		shotSum = 0;
-		sys_write_vp(TOTAL_JOULE_NUM_ADDR, (u8*)&totaljouleSum ,2);
 		sys_write_vp(TOTAL_JOULE_NUM_TD_ADDR, (u8*)&totaljouleTdSum ,2);
 		sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
 	}
@@ -3680,6 +3769,9 @@ void Area_Reset(u8 rst)
 		sys_write_vp(add,(u8*)&zero ,2);
 
 		add = TOTAL_ENERGY1_NUM_ADDR + (i*2);
+		sys_write_vp(add,(u8*)&zero ,2);
+
+		add = TOTAL_ENERGY1_TD_NUM_ADDR + (i*2);
 		sys_write_vp(add,(u8*)&zero ,2);
 
 		add = AVG_ENERGY1_NUM_ADDR + (i*2);
@@ -4339,11 +4431,11 @@ u8 Main_Config()
 		{
 
 			case BTN_MAIN_INTERVAL_UP:
-				TX_Msg(CMD_INTERVAL, BUTTON_UP);//
+				TX_Msg(CMD_INTERVAL_AUTO, BUTTON_UP);//
 
 			break;
 			case BTN_MAIN_INTERVAL_DN:
-				TX_Msg(CMD_INTERVAL, BUTTON_DN);//
+				TX_Msg(CMD_INTERVAL_AUTO, BUTTON_DN);//
 			break;
 			case BTN_MAIN_ALL_RST:
 				Event_PopUp(IDX_AREA_RESET);
@@ -4400,6 +4492,7 @@ u8 Main_Config()
 				newAreaCnt %= 5;
 				TX_Msg(CMD_CURRENT_SHOT, 0);
 				TX_Msg(CMD_TOTAL_JOULE, 0);
+				TX_Msg(CMD_TOTAL_JOULE_TD, 0);
 
 				add = AVG_ENERGY1_NUM_ADDR + (newAreaCnt*2);
 				sys_write_vp(add,(u8*)&zero ,2);
@@ -4441,6 +4534,21 @@ u8 Main_Config()
 				returnValue = LCD_MODE_INIT;
 			break;
 
+			case BTN_MAIN_PRE_COOLING_UP:
+				TX_Msg(CMD_PRE_COOLING, BUTTON_UP);
+			break;
+
+			case BTN_MAIN_PRE_COOLING_DN:
+				TX_Msg(CMD_PRE_COOLING, BUTTON_DN);
+			break;
+
+			case BTN_MAIN_POST_COOLING_UP:
+				TX_Msg(CMD_POST_COOLING, BUTTON_UP);
+			break;
+
+			case BTN_MAIN_POST_COOLING_DN:
+				TX_Msg(CMD_POST_COOLING, BUTTON_DN);
+			break;
 
 
 
@@ -4462,8 +4570,7 @@ u8 Main_Config()
 	Main_LongKey(ENERGY_DN_LONG_BTN_ADDR, CMD_ENERGY, BUTTON_DN, 32, MAX_ENERGY, MIN_ENERGY, energy);
 	Main_LongKey(DURATION_UP_LONG_BTN_ADDR, CMD_PULSE_DURATION, BUTTON_UP, 33, MAX_PULSE_DURATION, MIN_PULSE_DURATION, pulseDuration);
 	Main_LongKey(DURATION_DN_LONG_BTN_ADDR, CMD_PULSE_DURATION, BUTTON_DN, 34, MAX_PULSE_DURATION, MIN_PULSE_DURATION, pulseDuration);
-	Main_LongKey(POST_UP_LONG_BTN_ADDR, CMD_POST_COOLING, BUTTON_UP, 35, MAX_POST_COOLING, MIN_POST_COOLING, postCooling);
-	Main_LongKey(POST_DN_LONG_BTN_ADDR, CMD_POST_COOLING, BUTTON_DN, 36, MAX_POST_COOLING, MIN_POST_COOLING, postCooling);
+
 	if(Main_Goto_ExhibiTion())
 	{
 		TX_Msg(CMD_COOL_ON_OFF, 0);
@@ -5447,7 +5554,7 @@ void Lcd_Init()//
 	cmdRxRingCnt = 0;
 	cmdPassingRingCnt = 0;
 	shotSum = 0;
-	totaljouleSum = 0;
+//	totaljouleSum = 0;
 	totaljouleTdSum = 0;
 
 	yPointBuff[0] = POS_1_Y;
