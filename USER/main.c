@@ -72,10 +72,10 @@
 #define CALIV_PULSE_ICON_ADDR		0x2116
 #define VIBE_LEVEL_ICON_ADDR		0x2118
 #define CIRCLE_WATE_ADDR			0x211A
-#define ERROR_EVENT_ADDR		 	0x211C
+
 #define EVENT_ICON_ADDR		 		0x211E
 #define EVENT_CODE_ADDR		 		0x2120
-#define EVENT_OK_ADDR		 		0x2122
+
 #define EVENT_CANCLE_R_ADDR		 	0x2124
 #define EVENT_OK_L_ADDR		 		0x2126
 #define RF_AREA_ADDR		 		0x2128
@@ -83,11 +83,13 @@
 #define EXHIBIT_LONG_BTN_ADDR	    0x212A
 #define ENGINEER_LONG_BTN_ADDR	    0x212C
 
+#define PRE_COOL_ICON_ADDR	    	0x212E
+#define POST_COOL_ICON_ADDR	    	0x2130
+
 //page1 use num
 
 #define ENERGY_NUM_ADDR 			0x2150
 #define PULSE_DURATION_NUM_ADDR 	0x2152
-#define POST_COOLING_NUM_ADDR 		0x2154
 #define INTERVAL_NUM_ADDR 			0x2156
 #define TOTAL_JOULE_NUM_TD_ADDR		0x2158
 #define REMIND_SHOT_NUM_ADDR 		0x215A//
@@ -117,7 +119,6 @@
 #define AREA4_ICON_ADDR				0x2182
 #define AREA5_ICON_ADDR				0x2184
 
-#define PRE_COOLING_NUM_ADDR		0x2186
 
 #define TOTAL_ENERGY1_TD_NUM_ADDR		0x2188
 #define TOTAL_ENERGY2_TD_NUM_ADDR		0x218A
@@ -151,12 +152,6 @@
 #define XY_SP_AGV_ENERGY4_ADD  		0x51A0
 #define XY_SP_AGV_ENERGY5_ADD  		0x51C0
 
-#define XY_SP_POPUP_BOX 			0x5260
-#define XY_SP_POPUP_ICON 			0x5280
-#define XY_SP_POPUP_MSG 			0x52A0
-#define XY_SP_POPUP_C_OK 			0x52C0
-#define XY_SP_POPUP_R_CANCEL 		0x52E0
-#define XY_SP_POPUP_L_OK 			0x5300
 
 #define XY_SP_TOTAL_ENERGY1_TD_ADD  	0x5320
 #define XY_SP_TOTAL_ENERGY2_TD_ADD  	0x5340
@@ -778,10 +773,10 @@
 
 typedef enum
 {
-	CURRENT_SHOT_POS_X	= 641,
-	TOTAL_ENERGY_POS_X	= 967,
-	TOTAL_ENERGY_TD_POS_X	= 1102,
-	AGV_ENERGY_POS_X =   1300,
+	CURRENT_SHOT_POS_X	= 442,
+	TOTAL_ENERGY_POS_X	= 746,
+	TOTAL_ENERGY_TD_POS_X = 1050,
+	AGV_ENERGY_POS_X =   1354,
 
 //	POPUP_POS_X	= 230,
 //	POPUP_POS_Y	= 690,
@@ -807,11 +802,11 @@ typedef enum
 
 	HIDE_NUM_X	 = 2000,
 
-	POS_1_Y = 630,
-	POS_2_Y = 684,
-	POS_3_Y = 738,
-	POS_4_Y = 792,
-	POS_5_Y = 846,
+	POS_1_Y = 629,
+	POS_2_Y = 681,
+	POS_3_Y = 733,
+	POS_4_Y = 785,
+	POS_5_Y = 837,
 
 	OK_FLAG = 35,
 
@@ -1249,7 +1244,7 @@ typedef enum
 	CMD_GET_ALL_CART_END = 72,
 	CMD_TEST_PULSE = 73,
 	CMD_GET_WATT_CART = 74,
-
+	CMD_MP3_VOL = 75,
 	CMD_TEMP_DUTY_ON = 76,
 	CMD_INFO_UI_FW = 77,
 	CMD_INFO_MAIN_FW = 78,
@@ -1597,8 +1592,8 @@ typedef enum
 	ICON_OK_IDLE	 = 68,
 	ICON_CANCLE_IDLE = 69,
 	ICON_OK_ACTIVE	 = 70,
-	ICON_CANCLE_ACTIVE	= 71,
 
+	ICON_ACTIVE_BOX	= 71,
 	ICON_STANDBY_BOX	= 72,
 	ICON_CIRCLE_WATE0_BOX	= 73,
 	ICON_CIRCLE_WATE1_BOX	= 74,
@@ -1737,6 +1732,10 @@ typedef enum
 	ICON_INFO_CODE_11 = 224,
 	ICON_INFO_CODE_12 = 225,
 	ICON_INFO_CODE_13 = 226,
+
+	ICON_PRE_POST_COOL_00 = 240,
+	ICON_PRE_POST_COOL_05 = 241,
+	ICON_PRE_POST_COOL_10 = 242,
 
 } ICON_E;
 
@@ -2527,6 +2526,9 @@ void Repair_VarIcon_SP(u16 sp, u16 vp, u16 vmin, u16 vmax)//팝업박스 없어지는 문
 	d[6] = vmax;
 	sys_write_vp(sp, (u8*)d, 7);
 }
+/* 팝업박스 x,y좌표 이동시에 넣기
+
+
 
 void Popup_SP_Check_Repair(void)// 팝업박스 없어지는 문제 생겨서 넣었음
 {
@@ -2585,7 +2587,7 @@ void XY_Pop(u8 en)
 	}
 
 }
-
+*/
 void Touch_Ctrl(u16 page, u8 id, u8 tpcode, u8 on)
 {
 	u8 buf[8];
@@ -3062,11 +3064,21 @@ void RX_Parssing_Config()
 
 			case CMD_POST_COOLING:
 				postCooling = value;
-				sys_write_vp(POST_COOLING_NUM_ADDR,(u8*)&postCooling ,2);
+				switch(value)
+				{
+					case 0: lcon_Printf(POST_COOL_ICON_ADDR, ICON_PRE_POST_COOL_00);  break;
+					case 5: lcon_Printf(POST_COOL_ICON_ADDR, ICON_PRE_POST_COOL_05);  break;
+					case 10: lcon_Printf(POST_COOL_ICON_ADDR, ICON_PRE_POST_COOL_10);  break;
+				}
 			break;
 
 			case CMD_PRE_COOLING:
-				sys_write_vp(PRE_COOLING_NUM_ADDR,(u8*)&value ,2);
+				switch(value)
+				{
+					case 0: lcon_Printf(PRE_COOL_ICON_ADDR, ICON_PRE_POST_COOL_00);  break;
+					case 5: lcon_Printf(PRE_COOL_ICON_ADDR, ICON_PRE_POST_COOL_05);  break;
+					case 10: lcon_Printf(PRE_COOL_ICON_ADDR, ICON_PRE_POST_COOL_10);  break;
+				}
 			break;
 
 			case CMD_INTERVAL_AUTO:
@@ -3215,15 +3227,16 @@ void RX_Parssing_Config()
 
 					shotSum++;
 					sys_write_vp(CURRENT_SHOT_NUM_ADDR,(u8*)&shotSum ,2);
-					MP3_Play(10, volumeLevel);
+//					MP3_Play(10, volumeLevel);
+					lcon_Printf(CIRCLE_WATE_ADDR ,ICON_ACTIVE_BOX);
+
 
 				}
 				else if(value == LCD_EXP_END)
 				{
 					expFlag = 0;
-					MP3_Play(4, volumeLevel);
-
-//					Volume_Off(1, 0);
+//					MP3_Play(4, volumeLevel);
+					lcon_Printf(CIRCLE_WATE_ADDR ,ICON_READY_BOX);
 
 
 				}
@@ -3231,7 +3244,7 @@ void RX_Parssing_Config()
 
 			case CMD_FORCE_STOP:
 				expFlag = 0;
-				MP3_Play(4, volumeLevel);
+//				MP3_Play(4, volumeLevel);
 			break;
 
 
@@ -3716,8 +3729,8 @@ void Area_Move(u8 row, u8 hideEn)
 	if (hideEn)
 	{
 		XY_Change(XY_SP_CURRENT_SHOT1_ADD +(row*0x20) , HIDE_NUM_X, yPointBuff[row]);
-		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , HIDE_NUM_X + 20, yPointBuff[row]);
 		XY_Change(XY_SP_TOTAL_ENERGY1_TD_ADD +(row*0x20) , HIDE_NUM_X + 20, yPointBuff[row]);
+		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , HIDE_NUM_X + 20, yPointBuff[row]);
 		XY_Change(XY_SP_AGV_ENERGY1_ADD +(row*0x20) , HIDE_NUM_X + 40, yPointBuff[row]);
 
 		areaAddr = (u16)(AREA1_ICON_ADDR + row*0x02);
@@ -3728,8 +3741,8 @@ void Area_Move(u8 row, u8 hideEn)
 	else
 	{
 		XY_Change(XY_SP_CURRENT_SHOT1_ADD +(row*0x20) , CURRENT_SHOT_POS_X, yPointBuff[row]);
-		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , TOTAL_ENERGY_POS_X, yPointBuff[row]);
 		XY_Change(XY_SP_TOTAL_ENERGY1_TD_ADD +(row*0x20) , TOTAL_ENERGY_TD_POS_X, yPointBuff[row]);
+		XY_Change(XY_SP_TOTAL_ENERGY1_ADD +(row*0x20) , TOTAL_ENERGY_POS_X, yPointBuff[row]);
 		XY_Change(XY_SP_AGV_ENERGY1_ADD +(row*0x20) , AGV_ENERGY_POS_X, yPointBuff[row]);
 
 		areaAddr = (u16)(AREA1_ICON_ADDR + row*0x02);
@@ -4289,7 +4302,7 @@ u8 Init_Config()
 
 			case 2: //test
 				initTouchCnt++;
-				if(initTouchCnt >= 3)
+				if(initTouchCnt >= 5)
 				{
 					initTouchCnt = 0;
 					TX_Msg(CMD_TEST_FORCE_PAGE_CHANGE, LCD_MODE_MAIN);
@@ -4538,20 +4551,9 @@ u8 Main_Config()
 				TX_Msg(CMD_PRE_COOLING, BUTTON_UP);
 			break;
 
-			case BTN_MAIN_PRE_COOLING_DN:
-				TX_Msg(CMD_PRE_COOLING, BUTTON_DN);
-			break;
-
 			case BTN_MAIN_POST_COOLING_UP:
 				TX_Msg(CMD_POST_COOLING, BUTTON_UP);
 			break;
-
-			case BTN_MAIN_POST_COOLING_DN:
-				TX_Msg(CMD_POST_COOLING, BUTTON_DN);
-			break;
-
-
-
 
 		}
 
@@ -4617,6 +4619,7 @@ u8 Setting_Config()
 
 				Flash_Volume_Write();
 				Flash_Light_Write();
+				TX_Msg(CMD_MP3_VOL, volumeLevel);
 
 				returnValue = LCD_MODE_MAIN;
 				Page_Change(LCD_MODE_MAIN);
