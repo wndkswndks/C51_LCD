@@ -3369,7 +3369,7 @@ void RX_Parssing_Config()
 					break;
 
 					case IDX_RF_AREA_3_FIX:
-						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_3_FIX);
+						lcon_Printf(RF_AREA_ADDR ,ICON_AREA_3);
 					break;
 				}
 				rfAreaNo = value;
