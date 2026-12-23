@@ -1930,7 +1930,6 @@ idata u32 textCpy=0;
 xdata u16 btn,btnMain,btnSetting;
 
 
-idata u8 toggle = 1;
 
 xdata u16 pwCnt;
 idata u8 lcdPage;
@@ -1945,7 +1944,6 @@ idata u32 totalJoule=0;
 
 idata u8 rdyStnbyMode=0;
 idata int remindShot=0;
-idata int remindShotMax=0;
 
 idata u32 temperature=0;
 idata u32 peltierDuty=0;
@@ -1993,7 +1991,6 @@ idata u8 btnVol[4];
 xdata u8 calMode;
 xdata u16 prePointAddr;
 
-xdata int cartId;
 xdata int manufacYY;
 xdata int manufacMM;
 xdata int manufacDD;
@@ -2047,8 +2044,6 @@ xdata u32 totaljouleTdSum;
 xdata u8 cmdRxRingCnt;
 xdata u8 cmdPassingRingCnt;
 xdata u16 yPointBuff[5];
-xdata u32 testNum;
-xdata u32 testNum2;
 xdata u32 timeStampShot;
 xdata u16 errCodeBuff[50];
 xdata u8 errCntBuff[50];
@@ -2087,9 +2082,26 @@ void TX_Msg(u16 txCmd, u16 txData)
 	reTxTimeStamp = delay_tickMy;
 
 }
-void lcon_Printf(u16 addr, u16 icon)
+void lcon_Printf_org(u16 addr, u16 icon)
 {
 	sys_write_vp(addr, (u8*)&icon,1);
+}
+void lcon_Printf(u16 addr, u16 icon)
+{
+	u16 r = 0;
+	u8 retry = 0;
+
+	do
+	{
+		sys_write_vp(addr, (u8*)&icon, 1);
+		sys_delay_ms(10);
+		sys_read_vp(addr, (u8*)&r, 1);
+
+		if (r == icon)
+			return;
+
+		retry++;
+	} while (retry < 3);
 }
 
 void TX_Rx_Msg_org(u16 txCmd, u16 txData , u16* rxValue, u16 wateTime)
@@ -2476,6 +2488,8 @@ void Evnt_Msg_Up(u8 num)
 
 void ErrMemory_Save(u16 errCode)
 {
+	if(errCode>=49)return;
+
 	errTimeStampBuff[errCode] = (delay_tickMy/2000);// 1sec
 	errCntBuff[errCode]++;
 }
@@ -2874,7 +2888,7 @@ void Device_Satatus_Passing(u16 passingValue)
 
 		case IDX_DEBUG_RTC_BATTRY:
 			sys_write_vp(DEBUG_DATA_14_ADDR, (u8*)&statusData ,2);
-			if(1<=statusData && statusData<40) sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusOk ,2);
+			if(7<=statusData && statusData<40) sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusOk ,2);
 			else sys_write_vp(DEBUG_STATUS_14_ADDR, (u8*)&iconSatusErr ,2);
 		break;
 
@@ -4199,13 +4213,13 @@ u8 System_Check_Config()
 						TX_Msg(CMD_SYS_CHK_OK, 25);
 					}
 					TX_Msg(CMD_OK, ERR_CHK_RF);
-					chkOkBuff[3] = 0;
+					chkOkBuff[1] = 0;
 					System_Circle_Icon(ICON_SYS_CHK_PER_70);
 					systemStep = STEP9;
 				break;
 
 				case STEP9:
-					if(chkOkBuff[3] == OK_RF)
+					if(chkOkBuff[1] == OK_RF)
 					{
 						TX_Msg(CMD_SYS_CHK_OK, 6);
 					}
@@ -4668,6 +4682,7 @@ u8 Calibration_Config()//
 	u8 returnValue = 0;
 	u16 add = 0;
 	u16 btn;
+	static u8 realOutputBtn;
 	returnValue = LCD_MODE_CALIBRATION;
 	sys_read_vp(START_TOUCH_BTN_ADDR,(u8*)&btn,1);
 	if(btn)
@@ -4720,6 +4735,7 @@ u8 Calibration_Config()//
 				{
 					expFlag = 0;
 				}
+				TX_Msg(CMD_AUTO_CAL_START, 0);
 
 				Page_Change(LCD_MODE_ENGINIEER);
 				returnValue = LCD_MODE_ENGINIEER;
@@ -4799,8 +4815,13 @@ u8 Calibration_Config()//
 			break;
 
 			case KEY_RELA_OUTPUT:
-				Page_Change(LCD_MODE_REAL_OUTPUT);
-				returnValue = LCD_MODE_REAL_OUTPUT;
+				realOutputBtn++;
+				if(realOutputBtn>=3)
+				{
+					realOutputBtn = 0;
+					Page_Change(LCD_MODE_REAL_OUTPUT);
+					returnValue = LCD_MODE_REAL_OUTPUT;
+				}
 			break;
 
 			case KEY_EEP_SAVE:
@@ -5438,7 +5459,6 @@ void Lcd_Init()//
 	rdyStnbyMode=0;
 	egCnt= 0;
 	onTimeCalv=0;
-	toggle = 1;
 	calMode = 0;
 	wattIdxMain = 0;
 	prePointAddr = 0;
@@ -5565,8 +5585,6 @@ void Lcd_Init()//
 	yPointBuff[2] = POS_3_Y;
 	yPointBuff[3] = POS_4_Y;
 	yPointBuff[4] = POS_5_Y;
-	testNum = 50;
-	testNum2 = 200;
 
 	catridgeRxErrCnt = 0;
 	popupYpos = 290;
